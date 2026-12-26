@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Loup-garou, un seul téléphone</title>
-<meta name="description" content="Un meneur de jeu pour le Loup-garou, de 5 à 12 joueurs, sur un seul téléphone. Il distribue les rôles en secret, parle à voix haute sur une musique de nuit, laisse la voyante, le salvateur, les loups, la sorcière et le corbeau jouer sur l'écran, fait grogner l'ours, annonce les morts et minute le débat. On fait glisser les noms pour changer les places. Village dessiné, sombre la nuit et clair le jour. Autres noms : narrateur, animateur, maître du jeu, Werewolf, Mafia.">
+<meta name="description" content="Un meneur de jeu pour le Loup-garou, de 6 à 20 joueurs, sur un seul téléphone. Il distribue les rôles en secret, parle à voix haute sur une musique de nuit, laisse la voyante, le salvateur, les loups, la sorcière et le corbeau jouer sur l'écran, fait grogner l'ours, annonce les morts et minute le débat. On fait glisser les noms pour changer les places. Village dessiné, sombre la nuit et clair le jour. Autres noms : narrateur, animateur, maître du jeu, Werewolf, Mafia.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#17363a">
@@ -78,9 +78,11 @@ const R={
  corbeau:{n:'Corbeau',d:"Chaque nuit, tu peux accuser un joueur. Il commence le vote du lendemain avec des voix contre lui.",s:'<rect width="200" height="130" fill="#d79a80"/><circle cx="52" cy="40" r="22" fill="#fbd9b4"/><path d="M0 106Q70 96 200 110" stroke="#5a2e2c" stroke-width="9" fill="none"/><path d="M58 122L30 112 78 74Q84 34 118 28 142 24 150 42L178 52 148 58Q150 92 116 102 90 108 58 122Z" fill="#1f1a24"/><path d="M58 122Q88 70 126 66 134 92 104 100 82 106 58 122Z" fill="#3b3346"/><path d="M149 41L178 52 148 58Z" fill="#6b5a5c"/><circle cx="134" cy="44" r="5" fill="#f0d9a0"/><circle cx="135" cy="44" r="2.4" fill="#120c0f"/><path d="M104 100v8M116 100v8" stroke="#6b5a5c" stroke-width="4"/>'},
  ours:{n:"Montreur d'ours",d:"Chaque matin, si un loup est assis à côté de toi, ton ours grogne. Les morts ne comptent pas.",s:'<rect width="200" height="130" fill="#9cc0a8"/><path d="M0 130V104Q60 88 200 106V130z" fill="#4a6b52"/><circle cx="62" cy="36" r="18" fill="#5e3a28"/><circle cx="138" cy="36" r="18" fill="#4a2c1e"/><circle cx="62" cy="37" r="9" fill="#a8683c"/><circle cx="138" cy="37" r="9" fill="#a8683c"/><path d="M100 22Q152 22 152 74 152 130 100 130 48 130 48 74 48 22 100 22Z" fill="#6f4631"/><path d="M100 22Q152 22 152 74 152 130 100 130Z" fill="#5e3a28"/><ellipse cx="100" cy="92" rx="30" ry="25" fill="#c99a6b"/><ellipse cx="100" cy="78" rx="12" ry="8" fill="#120c0f"/><path d="M84 98Q100 90 116 98 112 114 100 114 88 114 84 98Z" fill="#7a2a28"/><path d="M88 97l4 8 4-9zM112 97l-4 8-4-9z" fill="#fff"/><circle cx="78" cy="62" r="5" fill="#120c0f"/><circle cx="122" cy="62" r="5" fill="#120c0f"/>'},
  village:{n:'Villageois',d:"Tu n'as pas de pouvoir. Débats, observe et vote.",s:'<rect width="200" height="130" fill="#fbd9b4"/><circle cx="160" cy="34" r="16" fill="#f0a48a"/><rect y="112" width="200" height="18" fill="#c96f62"/><rect x="56" y="62" width="88" height="54" fill="#fff3e2"/><rect x="108" y="62" width="36" height="54" fill="#e8cdb0"/><path d="M44 66L100 20l56 46z" fill="#7a2a28"/><path d="M100 20l56 46h-46z" fill="#5a1e1e"/><rect x="66" y="76" width="22" height="20" fill="#f0a48a"/><path d="M77 76v20M66 86h22" stroke="#7a2a28" stroke-width="3"/><path d="M112 116V92q10-12 20 0v24z" fill="#5a2e2c"/><rect x="122" y="22" width="12" height="24" fill="#5a1e1e"/>'}};
-const CLE='meneur-loup-1',neuf=()=>({p:'setup',noms:Array(7).fill(''),loups:2,roles:{voyante:1,sorciere:1,chasseur:1,salvateur:0,corbeau:0,ours:0,cupidon:0},voix:1,musique:2,cap:0,min:3});
+/* Nombre de loups recommandé : voir src/loup-garou/moteur.js, à garder identique. « auto » : il suit le nombre de joueurs tant qu'on n'en choisit pas un autre. */
+const MIN=6,MAX=20,recommande=n=>n<8?1:n<12?2:n<18?3:4;
+const CLE='meneur-loup-1',neuf=()=>({p:'setup',noms:Array(7).fill(''),loups:1,auto:1,roles:{voyante:1,sorciere:1,chasseur:1,salvateur:0,corbeau:0,ours:0,cupidon:0},voix:1,musique:2,cap:0,min:3});
 /* complète une partie enregistrée par une version précédente */
-const complete=x=>{x.roles={...neuf().roles,...x.roles};x.voix??=1;x.musique??=2;if(x.cartes&&x.p!='setup')x.places??=x.noms.map((_,i)=>i);return x};
+const complete=x=>{x.roles={...neuf().roles,...x.roles};x.voix??=1;x.musique??=2;x.auto??=1;if(x.cartes&&x.p!='setup')x.places??=x.noms.map((_,i)=>i);return x};
 let S=neuf(),jeton=0,sel=[],finir=null,avant=[],chrono=0,sur=0;
 try{const x=JSON.parse(localStorage.getItem(CLE));if(x?.noms)S=complete(x)}catch{}
 const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch{}};
@@ -88,7 +90,7 @@ const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch{}};
 /* son */
 let ctx,src,buf={},vent=$('#vent'),veille;
 /* Les sons sont des fichiers. Ils sont tous demandés au premier appui, pour que la partie continue si le réseau tombe. */
-const SONS='test nuit1 nuit cupidon cupidon_fin appel appel_fin voyante voyante_fin loups loups_fin sorciere sorciere_fin salvateur salvateur_fin corbeau corbeau_fin ours ours_non accuse rappel jour mort0 mort1 mort2 chasseur chagrin capitaine debat reste vote elimine egalite g_village g_loups g_amour g_rien'.split(' ').concat(Array.from({length:12},(_,i)=>'n'+(i+1)));
+const SONS='test nuit1 nuit cupidon cupidon_fin appel appel_fin voyante voyante_fin loups loups_fin sorciere sorciere_fin salvateur salvateur_fin corbeau corbeau_fin ours ours_non accuse rappel jour mort0 mort1 mort2 chasseur chagrin capitaine debat reste vote elimine egalite g_village g_loups g_amour g_rien'.split(' ').concat(Array.from({length:MAX},(_,i)=>'n'+(i+1)));
 const octets={},prend=(id,u)=>octets[id]??=fetch(u||'/loup-garou/un-telephone/sons/'+id+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{delete octets[id];throw e});
 const precharge=()=>{prend('musique','/loup-garou/sons/musique.mp3').catch(()=>{});SONS.forEach(id=>prend(id).catch(()=>{}))};
 function son(){
@@ -187,11 +189,11 @@ const go=(a,t,x='')=>`<button class="go" data-a="${a}" ${x}>${t}</button>`;
 const lien=(a,t)=>`<button class="lien" data-a="${a}">${t}</button>`;
 const pv=n=>n+' voix',annonces=()=>(S.grogne==null?'':`<p><b>${S.grogne?"L'ours a grogné.":"L'ours n'a pas grogné."}</b> ${S.grogne?"Un loup est assis à côté du montreur d'ours.":''}</p>`)+(S.corb==null?'':`<p><b>Le corbeau accuse ${esc(nom(S.corb))}.</b> Le vote commence avec ${pv(S.voix)} contre ce joueur.</p>`);
 const E={
-setup(){const v=paquet(),n=S.noms.length,trop=v.length>n,vi=v.filter(r=>r=='village').length;
+setup(){while(S.noms.length<MIN)S.noms.push('');if(S.auto)S.loups=recommande(S.noms.length);const v=paquet(),n=S.noms.length,trop=v.length>n,vi=v.filter(r=>r=='village').length;
  return`<h1>Qui joue ce soir ?</h1><p class="doux">Entrez les prénoms dans l'ordre où vous êtes assis. Pour changer une place, faites glisser son numéro.</p>
- <div class="noms">${S.noms.map((x,i)=>`<div data-rang><button class="prise" data-d aria-label="Déplacer le joueur ${i+1}, flèches haut et bas"><b>${i+1}</b></button><input id="nom${i}" data-n="${i}" value="${esc(x)}" maxlength="16" placeholder="Prénom" aria-label="Prénom du joueur ${i+1}" autocomplete="off"><button data-a="moins" data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${n<=5?'disabled':''}>−</button></div>`).join('')}</div>
- <button data-a="plus" ${n>=12?'disabled':''}>Ajouter un joueur</button>
- <h2>Les rôles</h2><div class="roles"><div class="pas"><span>Loups-garous<small>2 loups pour 7 joueurs</small></span><span class="pas"><button data-a="l-" aria-label="Un loup de moins" ${S.loups<2?'disabled':''}>−</button><b>${S.loups}</b><button data-a="l+" aria-label="Un loup de plus" ${S.loups>3?'disabled':''}>+</button></span></div>
+ <div class="noms">${S.noms.map((x,i)=>`<div data-rang><button class="prise" data-d aria-label="Déplacer le joueur ${i+1}, flèches haut et bas"><b>${i+1}</b></button><input id="nom${i}" data-n="${i}" value="${esc(x)}" maxlength="16" placeholder="Prénom" aria-label="Prénom du joueur ${i+1}" autocomplete="off"><button data-a="moins" data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${n<=MIN?'disabled':''}>−</button></div>`).join('')}</div>
+ <button data-a="plus" ${n>=MAX?'disabled':''}>Ajouter un joueur</button>
+ <h2>Les rôles</h2><div class="roles"><div class="pas"><span>Loups-garous<small>${recommande(n)} recommandé${recommande(n)>1?'s':''} à ${n} joueurs</small></span><span class="pas"><button data-a="l-" aria-label="Un loup de moins" ${S.loups<2?'disabled':''}>−</button><b>${S.loups}</b><button data-a="l+" aria-label="Un loup de plus" ${S.loups>3?'disabled':''}>+</button></span></div>
  ${Object.entries({voyante:'Regarde une carte chaque nuit',sorciere:'Une potion qui sauve, une qui tue',chasseur:'Tire sur un joueur en mourant',salvateur:'Protège un joueur des loups chaque nuit',corbeau:`Accuse un joueur, ${pv(S.voix)} de plus contre lui au vote`,ours:'Son ours grogne le matin à côté d\'un loup',cupidon:'Unit deux amoureux la première nuit'}).map(([r,d])=>`<button data-a="role" data-r="${r}" aria-pressed="${!!S.roles[r]}"><span>${R[r].n}<small>${d}</small></span><i class="coche"></i></button>${r=='corbeau'&&S.roles.corbeau?`<div class="pas"><span>Poids du corbeau</span><span class="choix">${[1,2,3].map(x=>`<button data-a="voix" data-i="${x}" aria-pressed="${S.voix==x}" aria-label="${pv(x)}">${x}</button>`).join('')}</span></div>`:''}`).join('')}
  <button data-a="cap" aria-pressed="${!!S.cap}"><span>Capitaine<small>Élu le premier jour, sa voix compte double</small></span><i class="coche"></i></button></div>
  <p>${trop?'Il y a plus de rôles que de joueurs. Retirez-en un.':vi>1?vi+' joueurs seront simples villageois.':vi?'1 joueur sera simple villageois.':'Tous les villageois ont un pouvoir.'}</p>
@@ -240,11 +242,12 @@ function decor(){
 let vuE='',essai=false;
 function rendre(){garde();decor();$('#m').innerHTML=E[S.p]();const k=S.p+S.e+S.qui;if(k!=vuE){vuE=k;scrollTo(0,0)}}
 const photo=()=>{avant.push(JSON.stringify(S));avant=avant.slice(-12)};
+const loups=d=>{S.loups+=d;S.auto=S.loups==recommande(S.noms.length)?1:0};
 const A={
- moins(i){S.noms.splice(i,1)},plus(){S.noms.push('')},'l-'(){S.loups--},'l+'(){S.loups++},
+ moins(i){S.noms.splice(i,1)},plus(){S.noms.push('')},'l-'(){loups(-1)},'l+'(){loups(1)},
  role(i,b){S.roles[b.dataset.r]=S.roles[b.dataset.r]?0:1},cap(){S.cap=S.cap?0:1},min(i){S.min=i},mus(i){S.musique=i;regle(.1)},test(){essai=!essai;musique(essai?1:0);if(essai)dis('test');else try{src?.stop()}catch{}},
  voix(i){S.voix=i},places(){S.de=S.p;S.p='places'},
- distribue(){if(essai){essai=false;musique(0)}range();S.noms=S.noms.map((x,i)=>x.trim()||'Joueur '+(i+1));distribue()},
+ distribue(){if(essai){essai=false;musique(0)}range();if(S.noms.length<MIN){S.p='setup';return}S.noms=S.noms.map((x,i)=>x.trim()||'Joueur '+(i+1));distribue()},
  voir(){S.p='carte'},cache(){S.qui++;S.p=S.qui<S.noms.length?'passe':'soir'},
  nuit(){S.nuit++;nuit();return 1},reprend(){nuit();return 1},
  stop(){if(sur!='stop'){sur='stop';return}sur=0;jeton++;try{src?.stop()}catch{}souffle(0);S.p='reprise'},

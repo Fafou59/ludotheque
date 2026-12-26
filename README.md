@@ -34,6 +34,17 @@ npm run dev
 npm test
 ```
 
+## Mettre en ligne
+
+Workers Builds, chez Cloudflare, publie chaque modification de `main` et donne une adresse d'aperçu à chaque autre branche. Les commandes se règlent dans le tableau de bord (Worker `ludotheque`, Paramètres, Compilations) :
+
+| Onglet | Commande de build | Commande suivante |
+|---|---|---|
+| Production | vide | `npm run deployer` |
+| Base des aperçus | vide | `npx wrangler preview` |
+
+`npm run deployer` ne va jamais dans « Commande de build » : ce champ s'exécute avant l'aperçu, et la construction échoue.
+
 ## Crédits
 
-Voix de synthèse Piper, modèle « siwis » (enregistrements SIWIS, CC BY 4.0). Polices Alegreya Sans, Grenze Gotisch, Lilita One et Rubik (SIL OFL). QR code : qrcode-generator (MIT).
+Voix de synthèse Piper, modèle « siwis » (enregistrements SIWIS, CC BY 4.0). Les fichiers `n13` à `n20` disent « Joueur numéro treize. », « Joueur numéro quatorze. »… avec un `length_scale` de 1,2, pour s'accorder aux douze premiers. Polices Alegreya Sans, Grenze Gotisch, Lilita One et Rubik (SIL OFL). QR code : qrcode-generator (MIT).

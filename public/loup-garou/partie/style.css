@@ -70,6 +70,8 @@ form{display:grid;gap:10px}
 .tv .habitants span{font-size:clamp(18px,2vw,34px);font-weight:700;border:2px solid var(--trait);border-radius:12px;padding:6px 18px}.tv .habitants .mort{opacity:.55;text-decoration:line-through}
 .tv .partage{grid-template-columns:min(30vh,24vw) auto;justify-content:center;gap:4vw}.tv .partage b.code{font-size:clamp(70px,12vw,220px)}.tv .partage p{text-align:left}
 .tv .carte{width:min(30vh,320px)}.tv .carte strong{font-size:40px}.tv .cote{display:flex;justify-content:center;align-items:center;gap:4vw}.tv .cote h1{text-align:left}
-.tv .liste,.tv .voix{font-size:clamp(18px,1.9vw,32px);width:min(900px,100%);justify-self:center}.tv.court #scene{height:24vh}
+.tv .liste,.tv .voix{font-size:clamp(18px,1.9vw,32px);width:min(calc(var(--c,1)*450px + 450px),100%);justify-self:center;grid-template-columns:repeat(var(--c,1),minmax(0,1fr));column-gap:3vw;align-items:start}.tv .voix{row-gap:6px}.tv .voix small{font-size:.8em}.tv.court #scene{height:24vh}
+/* Plus de douze joueurs : trois rangées de prénoms à faire tenir sous le chrono */
+.tv.plein main{padding-block:1.5vh;gap:1vh}.tv.plein section{gap:8px}.tv.plein .temps{font-size:clamp(80px,9vw,170px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .noir .carte{filter:brightness(.62)}

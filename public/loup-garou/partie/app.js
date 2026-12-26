@@ -78,12 +78,14 @@ function grille(e) {
   return `<div class="tuiles">${e.ids.map((i) => { const non = e.non.includes(i), tag = e.tags[i]; return `<button data-a="sel" data-i="${i}" aria-pressed="${c.includes(i)}" ${non || e.ok ? 'disabled' : ''}>${nom(i)}${tag ? `<small>${esc(tag)}</small>` : ''}</button>` }).join('')}</div>`
 }
 const pret = (e) => !e.ok && !e.bloque && (e.vide || (sel || []).length === e.max)
+// Une TV ne défile pas : au-delà de `max` lignes, la liste passe sur plusieurs colonnes.
+const colonnes = (n, max) => `style="--c:${Math.ceil(n / max)}"`
 function depouille() {
   const d = V.dep, m = Math.max(1, ...d.totaux.map((x) => x[1]))
-  return d.totaux.length ? `<div class="voix">${d.totaux.map(([i, n]) => { const q = Object.keys(d.votes).filter((k) => d.votes[k] === i).map((k) => nom(+k) + (V.joueurs.find((j) => j.i === +k).cap ? ' (capitaine)' : '')); if (V.corb === i) q.push('le corbeau'); return `<div><span><b>${nom(i)}</b>, ${pv(n)}</span><i style="width:${n / m * 100}%"></i><small class="doux">${q.join(', ')}</small></div>` }).join('')}</div>` : '<p>Tout le monde a voté blanc.</p>'
+  return d.totaux.length ? `<div class="voix" ${colonnes(d.totaux.length, 5)}>${d.totaux.map(([i, n]) => { const q = Object.keys(d.votes).filter((k) => d.votes[k] === i).map((k) => nom(+k) + (V.joueurs.find((j) => j.i === +k).cap ? ' (capitaine)' : '')); if (V.corb === i) q.push('le corbeau'); return `<div><span><b>${nom(i)}</b>, ${pv(n)}</span><i style="width:${n / m * 100}%"></i><small class="doux">${q.join(', ')}</small></div>` }).join('')}</div>` : '<p>Tout le monde a voté blanc.</p>'
 }
 const certain = () => V.certain ? '<p>Le village ne pouvait plus les arrêter, ni par le vote ni par ses pouvoirs.</p>' : ''
-const recap = () => `<ul class="liste">${V.joueurs.map((j) => `<li><b>${esc(j.nom)}</b><span>${R[j.role].n}${j.amour ? ', amoureux' : ''}${j.vif ? ', en vie' : ''}</span></li>`).join('')}</ul>`
+const recap = () => `<ul class="liste" ${colonnes(V.joueurs.length, 7)}>${V.joueurs.map((j) => `<li><b>${esc(j.nom)}</b><span>${R[j.role].n}${j.amour ? ', amoureux' : ''}${j.vif ? ', en vie' : ''}</span></li>`).join('')}</ul>`
 const journal = () => V.journal.length ? `<h2>Ce qui s'est passé la nuit</h2>${V.journal.map((l, k) => `<p><b>Nuit ${k + 1}.</b> ${l.map(esc).join(' ')}</p>`).join('')}` : ''
 const rangs = (retirer) => `<div class="places">${V.joueurs.map((j) => `<div class="rang"><${V.hote ? 'button' : 'div'} class="nom" ${V.hote ? `data-d aria-label="${esc(j.nom)}, flèches haut et bas pour déplacer"` : ''}><span>${esc(j.nom)}</span><small>${[j.i === V.moi && 'toi', j.hote && 'hôte', !j.vif && 'mort', !j.la && 'déconnecté'].filter(Boolean).join(', ')}</small></${V.hote ? 'button' : 'div'}>${V.hote && retirer && !j.hote && j.vif ? `<button data-a="retirer" data-i="${j.i}" aria-label="Retirer ${esc(j.nom)}">${sur === 'retirer' + j.i ? '?' : '−'}</button>` : ''}</div>`).join('')}</div>`
 
@@ -102,11 +104,11 @@ const E = {
     if (!V.hote) return [`<h1>Bienvenue au village</h1>`, `${partage()}<h2>${n} joueur${n > 1 ? 's' : ''}</h2>${rangs()}${n > 2 ? `<p>Tu es entre <b>${esc(g.nom)}</b> et <b>${esc(d.nom)}</b>. Si ce n'est pas ta place, préviens l'hôte.</p>` : ''}`, `<p class="doux centre">L'hôte distribuera les cartes quand tout le monde sera là.</p>${outils()}`]
     const ROLES = { voyante: 'Regarde une carte chaque nuit', sorciere: 'Une potion qui sauve, une qui tue', chasseur: 'Tire sur un joueur en mourant', salvateur: 'Protège un joueur des loups chaque nuit', corbeau: `Accuse un joueur, ${pv(r.voix)} de plus contre lui`, ours: "Son ours grogne le matin à côté d'un loup", cupidon: 'Unit deux amoureux la première nuit' }
     return ['<h1>Le village se remplit</h1>', `${partage()}<h2>${n} joueur${n > 1 ? 's' : ''}</h2>${rangs(true)}<p class="doux">Faites glisser les noms pour les mettre dans l'ordre de la table.</p>
-      <h2>Les rôles</h2><div class="roles"><div class="pas"><span>Loups-garous<small>2 loups pour 7 joueurs</small></span><span class="pas"><button data-a="reg" data-k="loups" data-v="${r.loups - 1}" aria-label="Un loup de moins" ${r.loups < 2 ? 'disabled' : ''}>−</button><b>${r.loups}</b><button data-a="reg" data-k="loups" data-v="${r.loups + 1}" aria-label="Un loup de plus" ${r.loups > 3 ? 'disabled' : ''}>+</button></span></div>
+      <h2>Les rôles</h2><div class="roles"><div class="pas"><span>Loups-garous<small>${V.recommande} recommandé${V.recommande > 1 ? 's' : ''} à ${Math.max(n, V.min)} joueurs</small></span><span class="pas"><button data-a="reg" data-k="loups" data-v="${r.loups - 1}" aria-label="Un loup de moins" ${r.loups < 2 ? 'disabled' : ''}>−</button><b>${r.loups}</b><button data-a="reg" data-k="loups" data-v="${r.loups + 1}" aria-label="Un loup de plus" ${r.loups > 3 ? 'disabled' : ''}>+</button></span></div>
       ${Object.keys(ROLES).map((k) => `<button data-a="reg" data-k="role" data-v="${k}" aria-pressed="${!!r.roles[k]}"><span>${R[k].n}<small>${ROLES[k]}</small></span><i class="coche"></i></button>${k === 'corbeau' && r.roles.corbeau ? `<div class="pas"><span>Poids du corbeau</span><span class="choix">${[1, 2, 3].map((x) => `<button data-a="reg" data-k="voix" data-v="${x}" aria-pressed="${r.voix === x}" aria-label="${pv(x)}">${x}</button>`).join('')}</span></div>` : ''}`).join('')}
       <button data-a="reg" data-k="cap" data-v="${r.cap ? 0 : 1}" aria-pressed="${!!r.cap}"><span>Capitaine<small>Élu le premier jour, sa voix compte double</small></span><i class="coche"></i></button></div>
       <h2>Durée du débat</h2><div class="choix">${[2, 3, 5, 0].map((x) => `<button data-a="reg" data-k="min" data-v="${x}" aria-pressed="${r.min === x}">${x ? x + ' min' : 'Libre'}</button>`).join('')}</div>`,
-      `<p class="centre">${trop ? `${V.paquet.length} rôles pour ${n} joueur${n > 1 ? 's' : ''}.${n < 5 ? ' Il faut au moins 5 joueurs.' : ' Retirez un rôle.'}` : n < 5 ? 'Il faut au moins 5 joueurs.' : vi > 1 ? `${vi} joueurs seront simples villageois.` : vi ? '1 joueur sera simple villageois.' : 'Tous les villageois ont un pouvoir.'}</p>${go('distribuer', 'Distribuer les cartes', trop || n < 5 ? 'disabled' : '')}${outils()}`]
+      `<p class="centre">${trop ? `${V.paquet.length} rôles pour ${n} joueur${n > 1 ? 's' : ''}.${n < V.min ? ` Il faut au moins ${V.min} joueurs.` : ' Retirez un rôle.'}` : n < V.min ? `Il faut au moins ${V.min} joueurs.` : vi > 1 ? `${vi} joueurs seront simples villageois.` : vi ? '1 joueur sera simple villageois.' : 'Tous les villageois ont un pouvoir.'}</p>${go('distribuer', 'Distribuer les cartes', trop || n < V.min ? 'disabled' : '')}${outils()}`]
   },
   cartes: () => ['<h1>Ta carte</h1>', voirCarte ? carte(V.role) : '<button class="carte dos" data-a="voir">Toucher pour voir ta carte</button>',
     `${voirCarte ? go('cacher', "J'ai vu ma carte") : V.pret ? `<p class="centre doux">${V.compte[0]} joueurs sur ${V.compte[1]} ont vu leur carte.</p>` : ''}${V.hote && !voirCarte && V.pret ? (V.compte[0] === V.compte[1] || Date.now() + decalage > V.forcer ? go('nuit', 'Commencer la nuit 1') : '') : ''}`],
@@ -180,9 +182,9 @@ function choisir() {
 
 function decor() {
   const ph = V && code ? (Date.now() < aube ? 'aube' : V.ph) : '', jour = ['aube', 'mort', 'succession', 'election', 'debat', 'vote', 'depouille', 'fin'].includes(ph), noir = ph === 'nuit'
-  document.body.className = [jour ? 'jour' : noir ? 'noir' : '', tv ? 'tv' : '', '' + (tv && ['mort', 'depouille', 'fin', 'salon', 'debat'].includes(ph) ? 'court' : '')].join(' ')
   const js = V && V.joueurs && V.joueurs.length ? V.joueurs : Array(7).fill({ vif: true }), n = Math.max(js.length, 5)
-  const court = tv && ['mort', 'depouille', 'fin', 'salon', 'debat'].includes(ph), L = !tv ? 600 : court ? 1600 : 930, k = L / 600, w = (L - 40) / n
+  const court = tv && (n > 12 || ['mort', 'depouille', 'fin', 'salon', 'debat'].includes(ph)), L = !tv ? 600 : court ? 1600 : 930, k = L / 600, w = (L - 40) / n
+  document.body.className = [jour ? 'jour' : noir ? 'noir' : '', tv ? 'tv' : '', court ? 'court' : '', tv && n > 12 ? 'plein' : ''].join(' ')
   let h = ''
   for (let i = 0; i < n; i++) {
     const x = 20 + i * w, l = w * 0.8, y = 206 - (44 + (i * 37 % 30)) + (i % 2) * 6, mort = js[i] && !js[i].vif
