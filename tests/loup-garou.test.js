@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { nouvelle, rejoindre, agir, vue, tic, vifs, gagnant, loupsCertains } from '../src/loup-garou/moteur.js'
+import { nouvelle, rejoindre, agir, vue, tic, vifs, gagnant, loupsCertains, recommande, paquet } from '../src/loup-garou/moteur.js'
 
 const h = (n) => Math.floor(Math.random() * n), au = (a) => a[h(a.length)]
 const NOMS = ['Léa', 'Hugo', 'Marie', 'Papi', 'Zoé', 'Nico', 'Inès', 'Paul', 'Ana', 'Luc', 'Eva', 'Tom']
@@ -71,10 +71,10 @@ function joue(S) {
 test('mille parties vont au bout sans fuite de secret', () => {
   const g = {}
   for (let k = 0; k < 1000; k++) {
-    const n = 5 + h(8), roles = {}
-    let reste = n - 2
+    const n = 6 + h(7), roles = {}
+    let reste = n - recommande(n)
     for (const r of ['voyante', 'sorciere', 'chasseur', 'salvateur', 'corbeau', 'ours', 'cupidon']) roles[r] = reste > 0 && h(2) ? (reste--, 1) : 0
-    const S = table(n, { roles, cap: h(2), voix: 1 + h(3), loups: n > 6 ? 2 : 1 }), x = joue(S)
+    const S = table(n, { roles, cap: h(2), voix: 1 + h(3), loups: recommande(n) }), x = joue(S)
     if (x === 'loups' && vifs(S).some((i) => S.cartes[i] !== 'loup')) { assert.ok(S.certain); g.certaines = (g.certaines ?? 0) + 1 }
     g[x] = (g[x] ?? 0) + 1
   }
@@ -158,4 +158,18 @@ test('la partie s’arrête quand les loups ne peuvent plus perdre', () => {
   assert.equal(cas([L, L, V, V], { cap: 1, S: { campCap: L } }, 'jour'), true)
   assert.equal(cas([L, L, V, V], { S: { amour: [1, 3] } }, 'jour'), false, 'des amoureux des deux camps')
   assert.equal(cas([L, V], { S: { corb: 1 } }, 'jour'), false, 'le corbeau accuse le dernier loup')
+})
+
+test('le nombre de loups suit la recommandation, sauf si l’hôte en choisit un autre', () => {
+  assert.deepEqual([6, 7, 8, 9, 10, 11, 12].map(recommande), [1, 1, 2, 2, 2, 2, 3])
+  const S = nouvelle('ABCD'), H = (a, m) => agir(S, S.hote, { a, ...m }, 0, tous(S)), arrive = (k) => rejoindre(S, 'jeton-' + k, NOMS[k])
+  for (let k = 0; k < 5; k++) arrive(k)
+  assert.match(H('distribuer'), /au moins 6/); assert.equal(S.ph, 'salon')
+  for (let k = 5; k < 8; k++) arrive(k)
+  assert.equal(S.reg.loups, 2); assert.equal(vue(S, 1, tous(S), 0).recommande, 2)
+  H('retirer', { i: 8 }); assert.equal(S.reg.loups, 1, 'un départ fait redescendre')
+  H('config', { reg: { loups: 3 } }); arrive(7); assert.equal(S.reg.loups, 3, 'le choix de l’hôte reste')
+  H('config', { reg: { loups: 2 } }); for (let k = 8; k < 12; k++) arrive(k)
+  assert.equal(S.reg.loups, 3, 'revenir à la recommandation la fait suivre de nouveau')
+  assert.equal(H('distribuer'), undefined); assert.equal(Object.values(S.cartes).filter((c) => c === 'loup').length, 3)
 })

@@ -2,7 +2,13 @@
 // Règle de sécurité : un rôle ne sort de vue() que pour son propriétaire, pour la meute, ou une fois révélé.
 import { NOMS, POUVOIRS } from './roles.js'
 
-export const MIN = 5, MAX = 12
+export const MIN = 6, MAX = 12
+/**
+ * Le nombre de loups recommandé. De 8 à 12 joueurs, c'est le tableau du livret des Loups-Garous de Thiercelieux (sans compter le meneur).
+ * Il commence à 8 : à 6 et 7, on suit le livret « Best of », pas plus d'un loup pour quatre joueurs.
+ * À reporter dans public/loup-garou/un-telephone/index.html.
+ */
+export const recommande = (n) => (n < 8 ? 1 : n < 12 ? 2 : 3)
 const DELAI_FORCER = 30000
 // La nuit, un rôle qui ne répond pas est passé au bout de deux minutes : personne n'a les yeux ouverts pour s'en charger.
 const LIMITE_ROLE = 120000
@@ -21,7 +27,8 @@ const melange = (a) => {
 
 export const nouvelle = (code) => ({
   code, ph: 'salon', suivant: 1, joueurs: [], places: [], hote: null, demandes: [],
-  reg: { loups: 2, roles: { voyante: 1, sorciere: 1, chasseur: 1, salvateur: 0, corbeau: 0, ours: 0, cupidon: 0 }, voix: 1, cap: 0, min: 3 },
+  // « auto » : le nombre de loups suit la recommandation, jusqu'à ce que l'hôte en choisisse un autre.
+  reg: { loups: 1, auto: true, roles: { voyante: 1, sorciere: 1, chasseur: 1, salvateur: 0, corbeau: 0, ours: 0, cupidon: 0 }, voix: 1, cap: 0, min: 3 },
   nuit: 0, morts: [], evt: { n: 0, voix: [] },
 })
 
@@ -32,6 +39,8 @@ export const vifs = (S) => S.places.filter((i) => !S.morts.includes(i))
 const role = (S, i) => S.cartes[i]
 const vivant = (S, r) => vifs(S).find((i) => role(S, i) === r)
 const dis = (S, ...voix) => { S.evt = { n: S.evt.n + 1, voix } }
+
+const ajuste = (S) => { if (S.ph === 'salon' && S.reg.auto) S.reg.loups = recommande(S.joueurs.length) }
 
 export function paquet(S) {
   const a = Array(S.reg.loups).fill('loup')
@@ -288,7 +297,7 @@ export function vue(S, i, presents, t) {
       amour: fini && S.amour?.includes(x) ? true : undefined,
     })),
   }
-  if (!jeu) V.paquet = paquet(S)
+  if (!jeu) { V.paquet = paquet(S); V.recommande = recommande(S.joueurs.length); V.min = MIN }
   if (hote) V.demandes = S.demandes.map((d) => ({ i: d.i, nom: nom(S, d.i) }))
   if (!jeu) return V
   if (['cartes', 'election', 'vote'].includes(S.ph)) {
@@ -334,6 +343,7 @@ export function rejoindre(S, jeton, brut) {
   const i = S.suivant++
   S.joueurs.push({ i, jeton, nom: n }); S.places.push(i)
   S.hote ??= i
+  ajuste(S)
 }
 
 function ecranDe(S, i) {
@@ -369,7 +379,7 @@ const HOTE = {
   config(S, m) {
     if (S.ph !== 'salon') return
     const r = S.reg, q = m.reg ?? {}
-    if ([1, 2, 3, 4].includes(q.loups)) r.loups = q.loups
+    if ([1, 2, 3, 4].includes(q.loups)) { r.loups = q.loups; r.auto = q.loups === recommande(S.joueurs.length) }
     if ([1, 2, 3].includes(q.voix)) r.voix = q.voix
     if ([0, 2, 3, 5].includes(q.min)) r.min = q.min
     if (q.cap != null) r.cap = q.cap ? 1 : 0
@@ -381,7 +391,7 @@ const HOTE = {
   },
   retirer(S, m, t) {
     if (!j(S, m.i) || m.i === S.hote) return
-    if (S.ph === 'salon') { S.joueurs = S.joueurs.filter((x) => x.i !== m.i); S.places = S.places.filter((x) => x !== m.i) } else if ((S.ph === 'debat' || S.ph === 'soir') && !S.morts.includes(m.i)) {
+    if (S.ph === 'salon') { S.joueurs = S.joueurs.filter((x) => x.i !== m.i); S.places = S.places.filter((x) => x !== m.i); ajuste(S) } else if ((S.ph === 'debat' || S.ph === 'soir') && !S.morts.includes(m.i)) {
       S.apres = S.ph === 'soir' ? 'soir' : 'reprise'; S.fin = 0; S.file = [{ i: m.i, c: 'depart' }]; suivante(S, t)
     }
   },
@@ -407,7 +417,7 @@ const HOTE = {
     else if (S.ph === 'vote' || S.ph === 'election') depouille(S, t)
     else if (S.ph === 'succession' || S.ph === 'mort') continuer(S, t)
   },
-  salon(S) { if (S.ph !== 'salon') Object.assign(S, { ph: 'salon', cartes: null, amour: null, morts: [], capitaine: null, info: '', n: null, bul: null, fin: 0 }) },
+  salon(S) { if (S.ph !== 'salon') Object.assign(S, { ph: 'salon', cartes: null, amour: null, morts: [], capitaine: null, info: '', n: null, bul: null, fin: 0 }); ajuste(S) },
 }
 
 /** Applique le message m du joueur i. Renvoie un message d'erreur, ou rien. */
@@ -416,7 +426,7 @@ export function agir(S, i, m, t, presents) {
   if (m.a === 'main') { if (!presents.has(S.hote)) S.hote = i; return }
   if (m.a === 'pret' && S.ph === 'cartes') { S.pret[i] = true; return }
   if (m.a === 'quitter' && S.ph === 'salon' && i !== S.hote) {
-    S.joueurs = S.joueurs.filter((x) => x.i !== i); S.places = S.places.filter((x) => x !== i); return
+    S.joueurs = S.joueurs.filter((x) => x.i !== i); S.places = S.places.filter((x) => x !== i); ajuste(S); return
   }
   const seul = (S.ph === 'mort' && S.tireur === i) || (S.ph === 'succession' && S.mort.i === i)
   if (m.a === 'choix' && Array.isArray(m.ids)) {
