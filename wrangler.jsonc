@@ -10,5 +10,8 @@
   // Loup-garou, chacun son téléphone : un Durable Object par partie, avec le stockage SQLite, seul permis sur le plan gratuit.
   // En local, le moteur ne connaît pas les juridictions : mettre SANS_JURIDICTION=oui dans .dev.vars.
   "durable_objects": { "bindings": [{ "name": "PARTIE", "class_name": "Partie" }] },
-  "exports": { "Partie": { "type": "durable-object", "storage": "sqlite" } }
+  "exports": { "Partie": { "type": "durable-object", "storage": "sqlite" } },
+  // Les aperçus : chaque branche poussée sur GitHub a sa propre adresse, avec ses propres parties.
+  // Ce bloc est obligatoire, et les liaisons du dessus n'y sont pas reprises toutes seules.
+  "previews": { "durable_objects": { "bindings": [{ "name": "PARTIE", "class_name": "Partie" }] } }
 }
