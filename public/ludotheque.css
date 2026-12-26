@@ -1,0 +1,30 @@
+@font-face{font-family:Rubik;font-weight:400;src:url(/polices/rubik-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(/polices/rubik-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Lilita One";src:url(/polices/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(/polices/grenze-gotisch-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--fond:light-dark(#ffc93c,#2a1f10);--encre:light-dark(#1f1513,#ffe9b8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--fond);color:var(--encre);font:17px/1.45 Rubik,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1080px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+h1{margin:0;font-size:clamp(38px,8vw,64px);font-weight:600;line-height:1;letter-spacing:-.035em}
+h1+p{margin:8px 0 24px;font-size:20px}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+/* Chaque jeu est une boîte : son illustration, puis de quoi l'ouvrir. */
+.jeux{display:grid;gap:20px}
+.jeu{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--boite);color:#fff;scroll-margin-top:16px}
+.jeu>svg{display:block;width:100%;height:clamp(170px,46vw,300px)}
+.jeu>div{flex:1;display:flex;flex-direction:column;padding:18px 20px 20px}
+.jeu h2{margin:0;line-height:1;font-weight:400;overflow-wrap:anywhere}
+.jeu p{margin:10px 0 18px;max-width:46ch}
+.jeu nav{margin-top:auto;display:grid;gap:10px}
+.jeu nav a{display:grid;align-content:center;min-height:56px;padding:10px 16px;border-radius:10px;background:var(--bouton);color:var(--texte);text-decoration:none;font-weight:600;font-size:19px;line-height:1.25;touch-action:manipulation}
+.jeu nav small{font-size:15px;font-weight:400}
+.jeu nav a:hover{background:color-mix(in oklab,var(--bouton) 86%,var(--texte))}
+.loup{--boite:#0b1b1d;--bouton:#f0d9a0;--texte:#1a1210}
+.loup h2{font:600 50px/1 "Grenze Gotisch",Georgia,serif}
+.compteur{--boite:light-dark(#d4271c,#a81d14);--bouton:#fff;--texte:#1f1513}
+.compteur h2{font:400 42px/1 "Lilita One",Rubik,sans-serif}
+.compteur text{font:400 38px "Lilita One",Rubik,sans-serif;fill:#1f1513}
+@media (min-width:760px){.jeux{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}main{padding-top:48px}h1+p{margin-bottom:32px}}

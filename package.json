@@ -1,0 +1,11 @@
+{
+  "name": "ludotheque",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test tests/loup-garou.test.js",
+    "deployer": "npm test && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

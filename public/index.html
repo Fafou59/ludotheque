@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ludothèque</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Le Loup-garou et un compteur de points, à ouvrir sur un téléphone.">
+<meta name="theme-color" content="#ffc93c" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#2a1f10" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ludotheque.css">
+</head>
+<body>
+<main>
+<h1>Ludothèque</h1>
+<p>À quoi on joue ?</p>
+<div class="jeux">
+
+<!-- Pour ajouter un jeu : un dossier dans public/, puis une boîte ici. -->
+<article class="jeu loup" id="loup-garou">
+<svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="600" height="320" fill="#2b5a58"/><g fill="#a9bfb6"><circle cx="70" cy="60" r="3"/><circle cx="130" cy="120" r="2.5"/><circle cx="165" cy="42" r="2.5"/><circle cx="455" cy="50" r="3"/><circle cx="520" cy="112" r="2.5"/><circle cx="560" cy="38" r="2.5"/></g>
+<circle cx="300" cy="150" r="122" fill="#f0d9a0"/><circle cx="238" cy="98" r="16" fill="#dcc488"/><circle cx="374" cy="88" r="10" fill="#dcc488"/><circle cx="394" cy="136" r="17" fill="#dcc488"/>
+<path d="M0 320V214Q90 160 190 218T410 212 600 190V320z" fill="#102729"/>
+<g transform="translate(110 73) scale(1.9)"><path d="M50 130Q48 78 66 62L58 18 88 44Q100 40 112 44L142 18 134 62Q152 78 150 130Z" fill="#3b2f35"/><path d="M100 41Q106 41 112 44L142 18 134 62Q152 78 150 130H100Z" fill="#2a2027"/><path d="M76 72l16 8-14 4zM124 72l-16 8 14 4z" fill="#f0d9a0"/><path d="M84 92Q100 82 116 92L108 118H92Z" fill="#6b5a5c"/><path d="M92 90h16l-8 9z" fill="#120c0f"/><path d="M90 108l4 12 4-11zM110 108l-4 12-4-11z" fill="#fff"/></g>
+<g fill="#0b1b1d"><path d="M14 320V244h74v76zM4 247l47-38 47 38zM104 320V262h66v58zM95 265l42-32 42 32zM430 320V256h70v64zM420 259l45-36 45 36zM514 320V240h72v80zM504 243l46-37 46 37z"/><path d="M0 306h600v14H0z"/></g>
+<g fill="#f0d9a0"><rect x="42" y="260" width="18" height="24" rx="9"/><rect x="128" y="276" width="18" height="22" rx="9"/><rect x="456" y="272" width="18" height="22" rx="9"/><rect x="541" y="257" width="18" height="24" rx="9"/></g>
+</svg>
+<div>
+<h2>Loup-garou</h2>
+<p>De 5 à 12 joueurs. Une voix appelle les rôles la nuit, donc tout le monde joue.</p>
+<nav aria-label="Loup-garou">
+<a href="/loup-garou/un-telephone/">Un seul téléphone<small>On se le passe pour voir sa carte, puis il reste sur la table.</small></a>
+<a href="/loup-garou/partie/">Chacun son téléphone<small>Une personne crée la partie, les autres scannent son code.</small></a>
+</nav>
+</div>
+</article>
+
+<article class="jeu compteur" id="compteur">
+<svg viewBox="0 0 600 320" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<rect width="600" height="320" fill="#7d130c"/>
+<path d="M0 0h540v62H0z" fill="#6fdc9b"/><path d="M0 64.5h452v62H0z" fill="#5cc8ff"/><path d="M0 129h364v62H0z" fill="#ff8a5c"/><path d="M0 193.5h248v62H0z" fill="#ff8fc0"/><path d="M0 258h136v62H0z" fill="#b9a2ff"/>
+<g text-anchor="end"><text x="430" y="45">214</text><text x="432" y="109">180</text><text x="344" y="174">145</text><text x="228" y="238">98</text><text x="116" y="303">52</text></g>
+<g transform="translate(448 1) scale(.5)"><path d="M34 26H14c0 26 10 38 28 40M94 26h20c0 26-10 38-28 40" fill="none" stroke="#1f1513" stroke-width="8"/><path d="M32 14h64v28c0 24-13 38-32 38S32 66 32 42z" fill="#fff3b8" stroke="#1f1513" stroke-width="5"/><path d="M57 78h14v18H57zM40 96h48v18H40z" fill="#1f1513"/></g>
+</svg>
+<div>
+<h2>Compteur de points</h2>
+<p>On entre les scores à la fin de chaque manche, et le classement se met à jour. Le premier qui dépasse l'objectif gagne.</p>
+<nav aria-label="Compteur de points"><a href="/compteur/">Ouvrir le compteur</a></nav>
+</div>
+</article>
+
+</div>
+</main>
+</body>
+</html>

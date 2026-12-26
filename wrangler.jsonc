@@ -1,0 +1,14 @@
+// Hébergement chez Cloudflare (Workers), même principe que duel-carbone.
+{
+  // Doit être identique au nom du Worker dans le tableau de bord Cloudflare.
+  // C'est aussi le début de l'adresse : ludotheque.fabien-lesage.workers.dev
+  "name": "ludotheque",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "none" },
+  // Loup-garou, chacun son téléphone : un Durable Object par partie, avec le stockage SQLite, seul permis sur le plan gratuit.
+  // En local, le moteur ne connaît pas les juridictions : mettre SANS_JURIDICTION=oui dans .dev.vars.
+  "durable_objects": { "bindings": [{ "name": "PARTIE", "class_name": "Partie" }] },
+  "exports": { "Partie": { "type": "durable-object", "storage": "sqlite" } }
+}

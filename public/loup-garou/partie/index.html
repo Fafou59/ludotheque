@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Loup-garou, chacun son téléphone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17363a">
+<meta name="description" content="Un meneur de jeu pour le Loup-garou : chacun reçoit sa carte et joue la nuit sur son téléphone.">
+<link rel="icon" href="/loup-garou/partie/icone.svg" type="image/svg+xml">
+<link rel="preload" href="/polices/grenze-gotisch-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/loup-garou/partie/style.css">
+</head>
+<body>
+<div id="app">
+  <svg id="scene" viewBox="0 0 600 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <p id="alerte" role="status" hidden></p>
+  <main id="m"></main>
+</div>
+<div id="voile" hidden></div>
+<script src="/loup-garou/partie/roles.js"></script>
+<script src="/loup-garou/partie/qrcode.js"></script>
+<script src="/loup-garou/partie/son.js"></script>
+<script src="/loup-garou/partie/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Loup-garou, un seul téléphone</title>
+<meta name="description" content="Un meneur de jeu pour le Loup-garou, de 5 à 12 joueurs, sur un seul téléphone. Il distribue les rôles en secret, parle à voix haute sur une musique de nuit, laisse la voyante, le salvateur, les loups, la sorcière et le corbeau jouer sur l'écran, fait grogner l'ours, annonce les morts et minute le débat. On fait glisser les noms pour changer les places. Village dessiné, sombre la nuit et clair le jour. Autres noms : narrateur, animateur, maître du jeu, Werewolf, Mafia.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17363a">
+<link rel="icon" href="/loup-garou/partie/icone.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(/polices/alegreya-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(/polices/alegreya-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(/polices/grenze-gotisch-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ciel:#17363a;--ciel2:#2b5a58;--mont:#102729;--sol:#0b1b1d;--ink:#f1ead6;--doux:#a9bfb6;--case:#1b3a3c;--trait:#3a605e;--sang:#c93a32;--fenetre:#f0d9a0}
+.jour{color-scheme:light;--ciel:#f0a48a;--ciel2:#fbd9b4;--mont:#c96f62;--sol:#fff3e2;--ink:#33161c;--doux:#7c4a4a;--case:#ffe3c6;--trait:#d79a80;--sang:#b3261e}
+.noir{--ciel:#071213;--ciel2:#0b1c1d;--mont:#050d0e;--sol:#030808;--ink:#cfc6b0;--doux:#8a9891;--case:#0d1f20;--trait:#264042;--sang:#9c2b26}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sol);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;transition:background .8s;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+#app{min-height:100%;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px 18px 24px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 40px/1.05 "Grenze Gotisch",Georgia,serif;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-size:19px;margin:8px 0 0}p{margin:0}.doux{color:var(--doux)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:1.5px solid var(--trait);border-radius:10px;background:var(--case);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--fenetre);outline-offset:2px}
+.jour button:focus-visible{outline-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--sang);border-color:var(--sang);color:#fff;font-weight:700;font-size:19px;min-height:58px;width:100%}
+a.lien{display:grid;place-items:center;min-height:48px;padding:8px 14px}
+.lien{background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--doux);align-self:center}
+.bas{margin-top:auto;display:grid;gap:8px;padding-top:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#vent{position:fixed;width:2px;height:2px;left:0;bottom:0;opacity:.01;pointer-events:none}
+</style></head><body>
+<style>
+#scene{display:block;width:100%;height:clamp(140px,40vw,250px);background:linear-gradient(var(--ciel),var(--ciel2))}
+#scene.petit{height:120px}
+.noms{display:grid;gap:8px}.noms div{display:grid;grid-template-columns:56px minmax(0,1fr) 48px;gap:8px;align-items:center}
+.prise,.rang{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;display:flex;align-items:center;gap:8px}
+.prise{padding:0 8px;justify-content:center}.prise b,.rang b{font:600 24px "Grenze Gotisch",serif}
+.prise::before,.rang::before{content:"";flex:none;width:14px;height:12px;border-block:2.5px solid var(--doux);background:linear-gradient(var(--doux),var(--doux)) center/100% 2.5px no-repeat}
+.places{display:grid;gap:8px}.rang{width:100%;min-height:54px;font-size:19px;text-align:left}.rang span{flex:1;font-weight:700;overflow-wrap:anywhere}.rang small{font-size:15px;color:var(--doux)}
+[data-rang]{transition:transform .15s}.tire{position:relative;z-index:2;transition:none!important;cursor:grabbing}.tire.rang,.tire input,.tire button{border-color:var(--sang);box-shadow:0 6px 14px #0005}
+.lache [data-rang]{transition:none}
+input{width:100%;min-height:48px;border-radius:10px;border:1.5px solid var(--trait);background:var(--case);padding:8px 12px}
+.roles{display:grid;gap:6px}.roles>*{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:56px;width:100%}
+.roles span small{display:block;font-size:15px;line-height:1.25;color:var(--doux)}
+.pas{display:flex;align-items:center;gap:12px;padding:0 14px}.pas button{width:48px;padding:0;font-size:22px}
+.coche{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--trait)}
+[aria-pressed=true] .coche{background:var(--sang);border-color:var(--sang);box-shadow:inset 0 0 0 5px var(--case)}
+.choix{display:flex;flex-wrap:wrap;gap:8px}.choix button{flex:1}
+.choix [aria-pressed=true],.tuiles [aria-pressed=true]{background:var(--sang);border-color:var(--sang);color:#fff}
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tuiles button{min-height:62px;font-size:19px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}
+.tuiles small{display:block;font-weight:500;font-size:14px}
+.carte{align-self:center;width:min(270px,76vw);border-radius:16px;background:#f3e8cd;color:#33161c;padding:16px 16px 20px;text-align:center;border:7px solid #7a2a28;box-shadow:0 8px 0 #0004}
+.carte svg{width:100%;height:auto;display:block;border-radius:6px;margin-bottom:10px}
+.carte strong{display:block;font:600 32px/1 "Grenze Gotisch",serif;margin-bottom:8px}.carte p{font-size:16px;line-height:1.3}
+.carte.mini{width:min(200px,60vw)}.carte.mini p{display:none}
+.temps{font:600 88px/1 "Grenze Gotisch",serif;text-align:center;font-variant-numeric:tabular-nums}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:6px}.liste li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--trait);padding-bottom:6px}
+.boite{border:1.5px solid var(--trait);border-radius:12px;padding:14px;display:grid;gap:10px}
+.boite big{font-size:24px;font-weight:700}
+</style>
+<div id="app"><svg id="scene" viewBox="0 0 600 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><main id="m" aria-live="polite"></main></div>
+<video id="vent" playsinline loop aria-hidden="true" tabindex="-1"></video>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const R={
+ loup:{n:'Loup-garou',d:"Chaque nuit, tu dévores un joueur avec ta meute. Le jour, tu fais semblant d'être innocent.",
+  s:'<rect width="200" height="130" fill="#2b5a58"/><circle cx="150" cy="38" r="24" fill="#f0d9a0"/><path d="M50 130Q48 78 66 62L58 18 88 44Q100 40 112 44L142 18 134 62Q152 78 150 130Z" fill="#3b2f35"/><path d="M100 41Q106 41 112 44L142 18 134 62Q152 78 150 130H100Z" fill="#2a2027"/><path d="M76 72l16 8-14 4zM124 72l-16 8 14 4z" fill="#f0d9a0"/><path d="M84 92Q100 82 116 92L108 118H92Z" fill="#6b5a5c"/><path d="M92 90h16l-8 9z" fill="#120c0f"/><path d="M90 108l4 12 4-11zM110 108l-4 12-4-11z" fill="#fff"/>'},
+ voyante:{n:'Voyante',d:"Chaque nuit, tu touches un nom et l'écran te montre sa carte.",s:'<rect width="200" height="130" fill="#5b3356"/><path d="M58 130l14-24h56l14 24z" fill="#33161c"/><circle cx="100" cy="66" r="46" fill="#9cc9c4"/><path d="M100 20a46 46 0 0 1 0 92 60 60 0 0 0 0-92" fill="#6ea39f"/><path d="M66 66Q100 36 134 66 100 96 66 66Z" fill="#fff8e6"/><circle cx="100" cy="66" r="14" fill="#7a2a28"/><circle cx="100" cy="66" r="6" fill="#120c0f"/><circle cx="82" cy="38" r="6" fill="#e9fbf7"/>'},
+ sorciere:{n:'Sorcière',d:"Tu as deux potions pour toute la partie. L'une sauve la victime des loups, l'autre tue le joueur de ton choix.",s:'<rect width="200" height="130" fill="#33494a"/><rect y="112" width="200" height="18" fill="#1b2a2b"/><path d="M52 24h20v24q22 12 22 36 0 28-32 28T30 84q0-24 22-36z" fill="#dfe9d8"/><path d="M33 74h58q3 6 3 12 0 26-32 26T30 86q0-6 3-12" fill="#5fa05a"/><rect x="48" y="14" width="28" height="12" rx="3" fill="#a8683c"/><path d="M128 24h20v24q22 12 22 36 0 28-32 28t-32-28q0-24 22-36z" fill="#dfe9d8"/><path d="M109 74h58q3 6 3 12 0 26-32 26t-32-26q0-6 3-12" fill="#a32d3b"/><rect x="124" y="14" width="28" height="12" rx="3" fill="#a8683c"/><circle cx="54" cy="90" r="5" fill="#9ccf92"/><circle cx="144" cy="92" r="5" fill="#dd7b81"/>'},
+ chasseur:{n:'Chasseur',d:'Quand tu meurs, tu tires sur un joueur et il meurt avec toi.',s:'<rect width="200" height="130" fill="#c96f62"/><path d="M0 130V96q50-26 100-8t100-6v48z" fill="#5a2e2c"/><path d="M42 86q58-24 116 0l-6 10q-52-16-104 0z" fill="#2e3b26"/><path d="M66 80q0-46 34-46t34 46q-34-12-68 0" fill="#4a5c39"/><path d="M100 34q34 0 34 46-16-6-34-6z" fill="#3a492d"/><path d="M66 74q34-11 68 0v7q-34-12-68 0z" fill="#7a2a28"/><path d="M126 68q26-22 22-54-24 16-26 48z" fill="#f3e8cd"/>'},
+ cupidon:{n:'Cupidon',d:"La première nuit, tu choisis deux amoureux. Si l'un meurt, l'autre meurt aussi.",s:'<rect width="200" height="130" fill="#e9a9a0"/><path d="M100 112Q40 74 44 44 48 20 72 22 92 24 100 44 108 24 128 22 152 20 156 44 160 74 100 112Z" fill="#b3261e"/><path d="M100 112V44Q108 24 128 22 152 20 156 44 160 74 100 112" fill="#8f1b1a"/><path d="M22 100L172 30" stroke="#33161c" stroke-width="6"/><path d="M184 24l-24 2 10 18z" fill="#33161c"/><path d="M14 92l18-6 4 14-16 10z" fill="#f3e8cd"/>'},
+ salvateur:{n:'Salvateur',d:"Chaque nuit, tu protèges un joueur contre les loups. Tu ne peux pas choisir le même deux nuits de suite.",s:'<rect width="200" height="130" fill="#7c4a4a"/><path d="M100 12Q122 26 150 26V66Q150 100 100 122 50 100 50 66V26Q78 26 100 12Z" fill="#f3e8cd"/><path d="M100 12Q122 26 150 26V66Q150 100 100 122Z" fill="#d9c8a4"/><path d="M100 24Q118 35 140 36V66Q140 92 100 110 60 92 60 66V36Q82 35 100 24Z" fill="#2b5a58"/><path d="M100 24Q118 35 140 36V66Q140 92 100 110Z" fill="#1d4443"/><path d="M92 44h16v16h16v16h-16v20H92V76H76V60h16z" fill="#f0d9a0"/>'},
+ corbeau:{n:'Corbeau',d:"Chaque nuit, tu peux accuser un joueur. Il commence le vote du lendemain avec des voix contre lui.",s:'<rect width="200" height="130" fill="#d79a80"/><circle cx="52" cy="40" r="22" fill="#fbd9b4"/><path d="M0 106Q70 96 200 110" stroke="#5a2e2c" stroke-width="9" fill="none"/><path d="M58 122L30 112 78 74Q84 34 118 28 142 24 150 42L178 52 148 58Q150 92 116 102 90 108 58 122Z" fill="#1f1a24"/><path d="M58 122Q88 70 126 66 134 92 104 100 82 106 58 122Z" fill="#3b3346"/><path d="M149 41L178 52 148 58Z" fill="#6b5a5c"/><circle cx="134" cy="44" r="5" fill="#f0d9a0"/><circle cx="135" cy="44" r="2.4" fill="#120c0f"/><path d="M104 100v8M116 100v8" stroke="#6b5a5c" stroke-width="4"/>'},
+ ours:{n:"Montreur d'ours",d:"Chaque matin, si un loup est assis à côté de toi, ton ours grogne. Les morts ne comptent pas.",s:'<rect width="200" height="130" fill="#9cc0a8"/><path d="M0 130V104Q60 88 200 106V130z" fill="#4a6b52"/><circle cx="62" cy="36" r="18" fill="#5e3a28"/><circle cx="138" cy="36" r="18" fill="#4a2c1e"/><circle cx="62" cy="37" r="9" fill="#a8683c"/><circle cx="138" cy="37" r="9" fill="#a8683c"/><path d="M100 22Q152 22 152 74 152 130 100 130 48 130 48 74 48 22 100 22Z" fill="#6f4631"/><path d="M100 22Q152 22 152 74 152 130 100 130Z" fill="#5e3a28"/><ellipse cx="100" cy="92" rx="30" ry="25" fill="#c99a6b"/><ellipse cx="100" cy="78" rx="12" ry="8" fill="#120c0f"/><path d="M84 98Q100 90 116 98 112 114 100 114 88 114 84 98Z" fill="#7a2a28"/><path d="M88 97l4 8 4-9zM112 97l-4 8-4-9z" fill="#fff"/><circle cx="78" cy="62" r="5" fill="#120c0f"/><circle cx="122" cy="62" r="5" fill="#120c0f"/>'},
+ village:{n:'Villageois',d:"Tu n'as pas de pouvoir. Débats, observe et vote.",s:'<rect width="200" height="130" fill="#fbd9b4"/><circle cx="160" cy="34" r="16" fill="#f0a48a"/><rect y="112" width="200" height="18" fill="#c96f62"/><rect x="56" y="62" width="88" height="54" fill="#fff3e2"/><rect x="108" y="62" width="36" height="54" fill="#e8cdb0"/><path d="M44 66L100 20l56 46z" fill="#7a2a28"/><path d="M100 20l56 46h-46z" fill="#5a1e1e"/><rect x="66" y="76" width="22" height="20" fill="#f0a48a"/><path d="M77 76v20M66 86h22" stroke="#7a2a28" stroke-width="3"/><path d="M112 116V92q10-12 20 0v24z" fill="#5a2e2c"/><rect x="122" y="22" width="12" height="24" fill="#5a1e1e"/>'}};
+const CLE='meneur-loup-1',neuf=()=>({p:'setup',noms:Array(7).fill(''),loups:2,roles:{voyante:1,sorciere:1,chasseur:1,salvateur:0,corbeau:0,ours:0,cupidon:0},voix:1,musique:2,cap:0,min:3});
+/* complète une partie enregistrée par une version précédente */
+const complete=x=>{x.roles={...neuf().roles,...x.roles};x.voix??=1;x.musique??=2;if(x.cartes&&x.p!='setup')x.places??=x.noms.map((_,i)=>i);return x};
+let S=neuf(),jeton=0,sel=[],finir=null,avant=[],chrono=0,sur=0;
+try{const x=JSON.parse(localStorage.getItem(CLE));if(x?.noms)S=complete(x)}catch{}
+const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch{}};
+
+/* son */
+let ctx,src,buf={},vent=$('#vent'),veille;
+/* Les sons sont des fichiers. Ils sont tous demandés au premier appui, pour que la partie continue si le réseau tombe. */
+const SONS='test nuit1 nuit cupidon cupidon_fin appel appel_fin voyante voyante_fin loups loups_fin sorciere sorciere_fin salvateur salvateur_fin corbeau corbeau_fin ours ours_non accuse rappel jour mort0 mort1 mort2 chasseur chagrin capitaine debat reste vote elimine egalite g_village g_loups g_amour g_rien'.split(' ').concat(Array.from({length:12},(_,i)=>'n'+(i+1)));
+const octets={},prend=(id,u)=>octets[id]??=fetch(u||'/loup-garou/un-telephone/sons/'+id+'.mp3').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(e=>{delete octets[id];throw e});
+const precharge=()=>{prend('musique','/loup-garou/sons/musique.mp3').catch(()=>{});SONS.forEach(id=>prend(id).catch(()=>{}))};
+function son(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ ctx??=new(window.AudioContext||webkitAudioContext)();if(ctx.state!='running')ctx.resume().catch(()=>{});
+ if(!vent.src)vent.src='/loup-garou/un-telephone/sons/vent.mp4';
+ precharge();
+ navigator.wakeLock?.request('screen').then(v=>veille=v).catch(()=>{});
+}
+/* musique de nuit : même volume pour tous les rôles, baissée seulement quand la voix parle */
+let mus,volume,parle=0,joue=0;
+const NIVEAU=[0,.3,.6,1];
+const regle=(s=.35)=>{if(volume)volume.gain.setTargetAtTime(joue?NIVEAU[S.musique]*(parle?.3:1):0,ctx.currentTime,s)};
+async function musique(on){
+ joue=on;if(!ctx)return;
+ if(on&&!mus){mus=1;try{const b=await ctx.decodeAudioData((await prend('musique','/loup-garou/sons/musique.mp3')).slice(0));volume=ctx.createGain();volume.gain.value=0;
+  mus=ctx.createBufferSource();mus.buffer=b;mus.loop=true;mus.loopStart=.3;mus.loopEnd=64.3;mus.connect(volume).connect(ctx.destination);mus.start(0,.3)}catch{mus=null}}
+ regle(on?.8:.5)}
+const souffle=on=>{musique(on);return on?vent.play().catch(()=>{}):vent.pause()};
+const dors=ms=>new Promise(r=>setTimeout(r,ms));
+async function dis(id){
+ try{src?.stop()}catch{}
+ if(!ctx)return dors(2500);
+ try{const b=buf[id]??=await ctx.decodeAudioData((await prend(id)).slice(0));
+  const s=src=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);parle++;regle(.12);s.start();
+  await Promise.race([new Promise(r=>s.onended=r),dors(b.duration*1000+800)]);parle--;regle();
+ }catch{await dors(2500)}
+}
+let serie=0;const suite=async(...ids)=>{const k=++serie;for(const i of ids){if(k!=serie)return;await dis(i)}};
+
+/* règles */
+const nom=i=>S.noms[i],vifs=()=>S.places.filter(i=>!S.morts.includes(i)),vit=r=>vifs().some(i=>S.cartes[i]==r);
+const paquet=()=>{const a=Array(S.loups).fill('loup');for(const r in S.roles)if(S.roles[r])a.push(r);while(a.length<S.noms.length)a.push('village');return a};
+const hasard=n=>{const m=Math.floor(2**32/n)*n,u=new Uint32Array(1);do crypto.getRandomValues(u);while(u[0]>=m);return u[0]%n};
+const melange=a=>{for(let i=a.length-1;i>0;i--){const j=hasard(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function gagnant(){
+ const v=vifs(),l=v.filter(i=>S.cartes[i]=='loup').length;
+ if(!v.length)return'rien';
+ if(S.amour&&v.length==2&&l==1&&S.amour.every(i=>v.includes(i)))return'amour';
+ return!l?'village':l==v.length?'loups':'';
+}
+const voisins=i=>{const v=vifs(),k=v.indexOf(i),n=v.length;return[v[(k+n-1)%n],v[(k+1)%n]]};
+/* remet les prénoms dans l'ordre des places à la fin d'une partie */
+const range=()=>{if(S.places){S.noms=S.places.map(nom);delete S.places}};
+function distribue(){S.places=S.noms.map((_,i)=>i);S.cartes=melange(paquet());Object.assign(S,{morts:[],amour:null,soin:1,poison:1,n:{},file:[],nuit:0,qui:0,protege:null,corb:null,grogne:null,info:'',p:'passe'});avant=[]}
+function mortSuivante(){
+ S.file=S.file.filter(d=>!S.morts.includes(d.i));sel=[];
+ if(S.file.length){const d=S.mort=S.file.shift();S.morts.push(d.i);S.p='mort';
+  if(S.amour?.includes(d.i)){const o=S.amour.find(x=>x!=d.i);if(!S.morts.includes(o)&&!S.file.some(f=>f.i==o))S.file.push({i:o,c:'chagrin'})}
+  if(d.c=='chagrin')dis('chagrin');return}
+ const g=gagnant();
+ if(g){S.p='fin';S.g=g;suite('g_'+g);return}
+ if(S.apres=='debat'){S.p='debat';S.fin=0;const s=[],m=vifs().find(i=>S.cartes[i]=='ours');
+  S.grogne=m==null?null:voisins(m).some(i=>S.cartes[i]=='loup');if(m!=null)s.push(S.grogne?'ours':'ours_non');
+  if(S.morts.includes(S.corb))S.corb=null;if(S.corb!=null)s.push('accuse');
+  if(S.nuit==1&&S.cap)s.push('capitaine');suite(...s)}
+ else S.p='soir';
+}
+
+/* nuit */
+const protege=()=>S.n.salv!=null&&S.n.salv==S.n.loups;
+const attend=e=>new Promise(r=>{S.e=e;sel=[];finir=r;rendre()});
+async function nuit(){
+ const j=++jeton,ok=()=>j==jeton;S.p='nuit';S.e='dodo';S.n={};S.info='';avant=[];rendre();souffle(1);
+ const tour=async(e,cri,fin)=>{
+  if(!ok())return;S.e='dodo';rendre();
+  const p=attend(e);let fait=0;p.then(()=>fait=1);
+  dis(cri);const t=setInterval(()=>{if(!ok()||fait)clearInterval(t);else dis('rappel')},50000);
+  await p;clearInterval(t);if(!ok())return;
+  S.e='dodo';rendre();await dors(700);if(!ok())return;await dis(fin);if(ok())await dors(3500)};
+ await dis(S.nuit==1?'nuit1':'nuit');await dors(4000);
+ if(ok()&&S.nuit==1&&S.roles.cupidon){
+  await tour('cupidon','cupidon','cupidon_fin');if(!ok())return;
+  await dis('appel');
+  for(let i=0;i<S.noms.length&&ok();i++){await dors(1500);if(!ok())return;S.qui=i;const p=attend('amour');dis('n'+(i+1));await p;if(!ok())return;S.e='dodo';rendre()}
+  if(!ok())return;await dors(1500);await dis('appel_fin');await dors(2500)}
+ if(ok()&&vit('voyante'))await tour('voyante','voyante','voyante_fin');
+ if(ok()&&vit('salvateur'))await tour('salvateur','salvateur','salvateur_fin');
+ if(ok())await tour('loups','loups','loups_fin');
+ if(ok()&&vit('sorciere'))await tour('sorciere','sorciere','sorciere_fin');
+ if(ok()&&vit('corbeau'))await tour('corbeau','corbeau','corbeau_fin');
+ if(!ok())return;
+ const n=S.n,f=[];S.protege=n.salv??null;S.corb=n.corb??null;
+ if(n.soin)S.soin=0;else if(!protege())f.push({i:n.loups,c:'nuit'});
+ if(n.poison!=null){S.poison=0;if(!f.some(d=>d.i==n.poison))f.push({i:n.poison,c:'nuit'})}
+ if(n.amour)S.amour=n.amour;
+ S.file=melange(f);S.apres='debat';S.info=f.length?'':"Personne n'est mort cette nuit.";S.p='aube';souffle(0);rendre();
+ await dis('jour');if(!ok())return;await dis('mort'+f.length);if(!ok())return;
+ mortSuivante();rendre();
+}
+
+/* écrans */
+const carte=(r,c='')=>`<div class="carte ${c}"><svg viewBox="0 0 200 130" aria-hidden="true">${R[r].s}</svg><strong>${R[r].n}</strong><p>${R[r].d}</p></div>`;
+const tuiles=(l,o={})=>`<div class="tuiles">${l.map(i=>`<button data-a="sel" data-i="${i}" aria-pressed="${sel.includes(i)}" ${o.non?.(i)?'disabled':''}>${esc(nom(i))}${o.non?.(i)||o.si?.(i)?`<small>${o.mot}</small>`:''}</button>`).join('')}</div>`;
+const go=(a,t,x='')=>`<button class="go" data-a="${a}" ${x}>${t}</button>`;
+const lien=(a,t)=>`<button class="lien" data-a="${a}">${t}</button>`;
+const pv=n=>n+' voix',annonces=()=>(S.grogne==null?'':`<p><b>${S.grogne?"L'ours a grogné.":"L'ours n'a pas grogné."}</b> ${S.grogne?"Un loup est assis à côté du montreur d'ours.":''}</p>`)+(S.corb==null?'':`<p><b>Le corbeau accuse ${esc(nom(S.corb))}.</b> Le vote commence avec ${pv(S.voix)} contre ce joueur.</p>`);
+const E={
+setup(){const v=paquet(),n=S.noms.length,trop=v.length>n,vi=v.filter(r=>r=='village').length;
+ return`<h1>Qui joue ce soir ?</h1><p class="doux">Entrez les prénoms dans l'ordre où vous êtes assis. Pour changer une place, faites glisser son numéro.</p>
+ <div class="noms">${S.noms.map((x,i)=>`<div data-rang><button class="prise" data-d aria-label="Déplacer le joueur ${i+1}, flèches haut et bas"><b>${i+1}</b></button><input id="nom${i}" data-n="${i}" value="${esc(x)}" maxlength="16" placeholder="Prénom" aria-label="Prénom du joueur ${i+1}" autocomplete="off"><button data-a="moins" data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${n<=5?'disabled':''}>−</button></div>`).join('')}</div>
+ <button data-a="plus" ${n>=12?'disabled':''}>Ajouter un joueur</button>
+ <h2>Les rôles</h2><div class="roles"><div class="pas"><span>Loups-garous<small>2 loups pour 7 joueurs</small></span><span class="pas"><button data-a="l-" aria-label="Un loup de moins" ${S.loups<2?'disabled':''}>−</button><b>${S.loups}</b><button data-a="l+" aria-label="Un loup de plus" ${S.loups>3?'disabled':''}>+</button></span></div>
+ ${Object.entries({voyante:'Regarde une carte chaque nuit',sorciere:'Une potion qui sauve, une qui tue',chasseur:'Tire sur un joueur en mourant',salvateur:'Protège un joueur des loups chaque nuit',corbeau:`Accuse un joueur, ${pv(S.voix)} de plus contre lui au vote`,ours:'Son ours grogne le matin à côté d\'un loup',cupidon:'Unit deux amoureux la première nuit'}).map(([r,d])=>`<button data-a="role" data-r="${r}" aria-pressed="${!!S.roles[r]}"><span>${R[r].n}<small>${d}</small></span><i class="coche"></i></button>${r=='corbeau'&&S.roles.corbeau?`<div class="pas"><span>Poids du corbeau</span><span class="choix">${[1,2,3].map(x=>`<button data-a="voix" data-i="${x}" aria-pressed="${S.voix==x}" aria-label="${pv(x)}">${x}</button>`).join('')}</span></div>`:''}`).join('')}
+ <button data-a="cap" aria-pressed="${!!S.cap}"><span>Capitaine<small>Élu le premier jour, sa voix compte double</small></span><i class="coche"></i></button></div>
+ <p>${trop?'Il y a plus de rôles que de joueurs. Retirez-en un.':vi>1?vi+' joueurs seront simples villageois.':vi?'1 joueur sera simple villageois.':'Tous les villageois ont un pouvoir.'}</p>
+ <h2>Durée du débat</h2><div class="choix">${[2,3,5,0].map(m=>`<button data-a="min" data-i="${m}" aria-pressed="${S.min==m}">${m?m+' min':'Libre'}</button>`).join('')}</div>
+ <h2>Le son</h2><p class="doux">Montez le volume et désactivez le mode silencieux. Réglez aussi la mise en veille du téléphone sur 5 minutes ou plus.</p><p>Musique de nuit <span class="doux">(couvre les gestes)</span></p><div class="choix">${['Coupée','Douce','Moyenne','Forte'].map((t,i)=>`<button data-a="mus" data-i="${i}" aria-pressed="${S.musique==i}">${t}</button>`).join('')}</div><button data-a="test">${essai?'Arrêter':'Tester la voix et la musique'}</button>
+ <div class="bas">${go('distribue','Distribuer les cartes',trop?'disabled':'')}<p class="doux" style="font-size:14px;text-align:center">Voix de synthèse Piper, enregistrements SIWIS (CC BY 4.0)</p><a class="lien" href="/">Tous les jeux</a></div>`},
+passe:()=>`<h1>Passez le téléphone à ${esc(nom(S.qui))}</h1><p>Joueur numéro ${S.qui+1}. Les autres ne regardent pas l'écran.</p>${S.roles.cupidon?'<p class="doux">Retiens ton numéro. La première nuit, je m\'en servirai pour t\'appeler.</p>':''}<div class="bas">${go('voir','Voir ma carte')}</div>`,
+carte:()=>`<h1>${esc(nom(S.qui))}, voici ta carte</h1>${carte(S.cartes[S.qui])}<div class="bas">${go('cache','Cacher ma carte')}</div>`,
+soir(){const m=S.morts.length;return`<h1>${S.info||(S.nuit?'Le soir revient sur le village':'Tout le monde a sa carte')}</h1><p>${S.nuit?`Il reste ${vifs().length} joueurs en vie.`:'Posez le téléphone au milieu de la table, à portée de tous. Pendant la nuit, on touche l\'écran sans parler.'}</p>${m?morts():''}<div class="bas">${go('nuit','Commencer la nuit '+(S.nuit+1))}${outils()}</div>`},
+nuit(){const v=vifs(),n=S.n;return{
+ dodo:()=>`<h1>Le village dort</h1><p class="doux">Gardez les yeux fermés.</p><div class="bas">${lien('stop',sur=='stop'?'Toucher encore pour recommencer la nuit':'Recommencer la nuit')}</div>`,
+ cupidon:()=>`<h1>Cupidon, choisis deux amoureux</h1>${tuiles(v)}<div class="bas">${go('ok','Valider',sel.length!=2?'disabled':'')}</div>`,
+ amour(){const a=n.amour,x=a.includes(S.qui),o=a.find(i=>i!=S.qui);return`<h1>${esc(nom(S.qui))}</h1><p style="font-size:22px">${x?`Cupidon te lie à <b>${esc(nom(o))}</b>. Si l'un de vous deux meurt, l'autre meurt aussi.`:"Cupidon ne t'a pas choisi."}</p><div class="bas">${go('ok',"J'ai lu, je ferme les yeux")}</div>`},
+ voyante:()=>n.vu!=null?`<h1>La carte de ${esc(nom(n.vu))}</h1>${carte(S.cartes[n.vu],'mini')}<div class="bas">${go('ok',"J'ai vu, je ferme les yeux")}</div>`:`<h1>Voyante, quelle carte veux-tu voir ?</h1>${tuiles(v.filter(i=>S.cartes[i]!='voyante'))}<div class="bas">${go('vu','Voir cette carte',sel.length?'':'disabled')}</div>`,
+ salvateur:()=>`<h1>Salvateur, qui protèges-tu ?</h1><p class="doux">Tu peux te choisir toi-même.</p>${tuiles(v,{non:i=>i==S.protege,mot:'protégé la nuit dernière'})}<div class="bas">${go('ok','Valider',sel.length?'':'disabled')}</div>`,
+ corbeau:()=>`<h1>Corbeau, qui accuses-tu ?</h1><p class="doux">Touche un nom, ou aucun. Demain, ce joueur aura ${pv(S.voix)} de plus contre lui.</p>${tuiles(v)}<div class="bas">${go('ok',sel.length?'Valider':'Valider sans accuser')}</div>`,
+ loups:()=>`<h1>Loups, qui dévorez-vous ?</h1>${tuiles(v,{non:i=>S.cartes[i]=='loup',mot:'loup'})}<div class="bas">${go('ok','Valider',sel.length?'':'disabled')}</div>`,
+ sorciere:()=>`<h1>Sorcière, à toi</h1><div class="boite">${protege()?`<p>Les loups n'ont tué personne cette nuit.</p>${S.soin?'<p class="doux">Tu gardes ta potion de vie.</p>':''}`:`<p>Les loups ont attaqué</p><big>${esc(nom(n.loups))}</big>`}${protege()&&S.soin?'':S.soin?`<button data-a="soin" aria-pressed="${!!n.soin}" class="${n.soin?'go':''}">${n.soin?'Potion de vie utilisée':'Utiliser la potion de vie'}</button>`:'<p class="doux">Tu as déjà utilisé ta potion de vie.</p>'}</div>${S.poison?`<p>Potion de mort : touche un nom, ou aucun.</p>${tuiles(v)}`:'<p class="doux">Tu as déjà utilisé ta potion de mort.</p>'}<div class="bas">${go('ok','Valider et fermer les yeux')}</div>`
+ }[S.e]()},
+reprise:()=>`<h1>La nuit a été interrompue</h1><p>Aucun choix de cette nuit n'a été gardé. Fermez les yeux, on reprend au début.</p><div class="bas">${go('reprend','Recommencer la nuit '+S.nuit)}</div>`,
+aube:()=>`<h1>Le jour se lève</h1><p>${S.info}</p>`,
+mort(){const d=S.mort,x=esc(nom(d.i)),ch=S.cartes[d.i]=='chasseur'&&vifs().some(i=>!S.file.some(f=>f.i==i));
+ return`<h1>${{nuit:x+' ne se réveille pas',vote:'Le village élimine '+x,balle:'Le chasseur a tiré sur '+x,chagrin:x+' meurt de chagrin'}[d.c]}</h1>${carte(S.cartes[d.i],'mini')}<div class="bas">${ch?go('tir','Le chasseur tire'):go('suite','Continuer')}${retour()}</div>`},
+tir:()=>`<h1>${esc(nom(S.mort.i))}, sur qui tires-tu ?</h1>${tuiles(vifs().filter(i=>!S.file.some(f=>f.i==i)))}<div class="bas">${go('feu','Tirer',sel.length?'':'disabled')}${retour()}</div>`,
+debat:()=>`<h1>${S.fin?'Qui sont les loups ?':S.info||'Le village débat'}</h1>${annonces()}${S.min&&S.fin?`<div class="temps" id="t">${reste()}</div>`:`<p>${S.nuit==1&&S.cap?'Élisez votre capitaine, puis lancez le débat.':'Les morts ne parlent plus et ne votent plus.'}</p>${morts()}`}<div class="bas">${S.fin||!S.min?go('vote','Passer au vote'):go('debat',`Lancer le débat (${S.min} min)`)+'<button data-a="vote">Voter tout de suite</button>'}${outils()}</div>`,
+vote:()=>`<h1>Qui le village élimine-t-il ?</h1><p class="doux">Votez à main levée, puis touchez le nom du joueur désigné.</p>${tuiles(vifs(),{si:i=>i==S.corb,mot:'+ '+pv(S.voix)+' du corbeau'})}<div class="bas">${go('elimine','Éliminer ce joueur',sel.length?'':'disabled')}<button data-a="egal">Égalité, personne ne meurt</button>${retour()}</div>`,
+places:()=>`<h1>Qui est assis où ?</h1><p class="doux">Faites glisser un nom pour le changer de place. Le dernier de la liste est assis à côté du premier.</p><div class="places">${S.places.map(i=>`<button class="rang" data-rang data-d aria-label="${esc(nom(i))}, flèches haut et bas pour déplacer"><span>${esc(nom(i))}</span>${S.morts.includes(i)?'<small>mort</small>':''}</button>`).join('')}</div><div class="bas">${go('ferme','Garder ces places')}</div>`,
+fin:()=>`<h1>${{village:'Le village a gagné',loups:'Les loups-garous ont gagné',amour:'Les amoureux ont gagné',rien:'Tout le monde est mort'}[S.g]}</h1><ul class="liste">${S.places.map(i=>`<li><b>${esc(nom(i))}</b><span>${R[S.cartes[i]].n}${S.amour?.includes(i)?', amoureux':''}${S.morts.includes(i)?'':', en vie'}</span></li>`).join('')}</ul><div class="bas">${go('distribue','Rejouer avec les mêmes joueurs')}<button data-a="setup">Changer les joueurs ou les rôles</button>${retour()}</div>`,
+quirevoir:()=>`<h1>Qui a oublié sa carte ?</h1><p class="doux">Prends le téléphone et touche ton nom. Les autres ne regardent pas.</p>${tuiles(vifs())}<div class="bas">${go('revoir','Voir ma carte',sel.length?'':'disabled')}${lien('ferme','Annuler')}</div>`,
+revoir:()=>`<h1>${esc(nom(S.qui))}, voici ta carte</h1>${carte(S.cartes[S.qui])}<div class="bas">${go('ferme','Cacher ma carte')}</div>`};
+const morts=()=>S.morts.length?`<ul class="liste">${S.morts.map(i=>`<li><b>${esc(nom(i))}</b><span>${R[S.cartes[i]].n}</span></li>`).join('')}</ul>`:'';
+const retour=()=>avant.length?lien('retour',"Revenir à l'étape précédente"):'';
+const outils=()=>retour()+lien('places','Changer les places')+lien('oubli',"J'ai oublié ma carte")+lien('quitter',sur=='quitter'?'Toucher encore pour arrêter la partie':'Arrêter la partie');
+const reste=()=>{const s=Math.max(0,Math.ceil((S.fin-Date.now())/1000));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+
+function decor(){
+ const jour=['aube','mort','tir','debat','vote','fin'].includes(['places','quirevoir'].includes(S.p)?S.de:S.p),noir=S.p=='nuit';
+ document.body.className=jour?'jour':noir?'noir':'';
+ const sc=$('#scene');sc.setAttribute('class',noir&&S.e!='dodo'||['carte','revoir','mort','places'].includes(S.p)?'petit':'');
+ const n=S.noms.length,w=560/n,pl=S.p!='setup'&&S.places||S.noms.map((_,i)=>i);let h='';
+ for(let i=0;i<n;i++){const x=20+i*w,l=w*.8,H=44+(i*37%30),y=206-H+(i%2)*6,mort=S.morts?.includes(pl[i])&&S.p!='setup',f=noir?'var(--trait)':mort?'var(--mont)':'var(--fenetre)';
+  h+=`<path d="M${x} 240V${y}h${l}V240z" fill="var(--sol)"/><path d="M${x-5} ${y+2}L${x+l/2} ${y-26-(i*13%12)}L${x+l+5} ${y+2}z" fill="${jour?'#7a2a28':'var(--sol)'}"/><rect x="${x+l/2-7}" y="${y+12}" width="14" height="18" rx="7" fill="${jour?(mort?'#c96f62':'#33161c'):f}"/>`}
+ sc.innerHTML=(jour?'<circle cx="300" cy="104" r="50" fill="#fff3e2"/>':`<circle cx="430" cy="62" r="34" fill="${noir?'#5e6a60':'#f1ead6'}"/><circle cx="419" cy="54" r="7" fill="#0002"/><circle cx="440" cy="72" r="10" fill="#0002"/>${[[60,40],[130,82],[210,30],[290,70],[350,24],[530,50],[560,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="var(--doux)"/>`).join('')}`)
+ +`<path d="M-200 240V150Q-60 90 60 132T260 118 420 128 620 104 800 140V240z" fill="var(--mont)" opacity=".55"/><path d="M-200 240V176Q0 130 150 164T430 156 800 170V240z" fill="var(--mont)"/>${h}<rect x="-300" y="226" width="1200" height="20" fill="var(--sol)"/>`;
+}
+let vuE='',essai=false;
+function rendre(){garde();decor();$('#m').innerHTML=E[S.p]();const k=S.p+S.e+S.qui;if(k!=vuE){vuE=k;scrollTo(0,0)}}
+const photo=()=>{avant.push(JSON.stringify(S));avant=avant.slice(-12)};
+const A={
+ moins(i){S.noms.splice(i,1)},plus(){S.noms.push('')},'l-'(){S.loups--},'l+'(){S.loups++},
+ role(i,b){S.roles[b.dataset.r]=S.roles[b.dataset.r]?0:1},cap(){S.cap=S.cap?0:1},min(i){S.min=i},mus(i){S.musique=i;regle(.1)},test(){essai=!essai;musique(essai?1:0);if(essai)dis('test');else try{src?.stop()}catch{}},
+ voix(i){S.voix=i},places(){S.de=S.p;S.p='places'},
+ distribue(){if(essai){essai=false;musique(0)}range();S.noms=S.noms.map((x,i)=>x.trim()||'Joueur '+(i+1));distribue()},
+ voir(){S.p='carte'},cache(){S.qui++;S.p=S.qui<S.noms.length?'passe':'soir'},
+ nuit(){S.nuit++;nuit();return 1},reprend(){nuit();return 1},
+ stop(){if(sur!='stop'){sur='stop';return}sur=0;jeton++;try{src?.stop()}catch{}souffle(0);S.p='reprise'},
+ sel(i){const d=S.p=='nuit'&&S.e=='cupidon';if(sel.includes(i))sel=sel.filter(x=>x!=i);else sel=d?[...sel,i].slice(-2):[i]},
+ vu(){S.n.vu=sel[0]},soin(){S.n.soin=S.n.soin?0:1},
+ ok(){if(!finir)return 1;const n=S.n;if(S.e=='cupidon')n.amour=[...sel];if(S.e=='loups')n.loups=sel[0];if(S.e=='salvateur')n.salv=sel[0];if(S.e=='corbeau')n.corb=sel[0]??null;if(S.e=='sorciere')n.poison=sel[0]??null;const f=finir;finir=null;try{src?.stop()}catch{}f();return 1},
+ suite(){photo();mortSuivante()},tir(){photo();S.p='tir';dis('chasseur')},feu(){photo();S.file.unshift({i:sel[0],c:'balle'});mortSuivante()},
+ debat(){photo();S.fin=Date.now()+S.min*6e4;S.dit=0;dis('debat')},
+ vote(){photo();S.p='vote';S.fin=0;dis('vote')},
+ elimine(){photo();S.file=[{i:sel[0],c:'vote'}];S.apres='soir';S.info='';mortSuivante();dis('elimine')},
+ egal(){photo();S.p='soir';S.info="Personne n'est éliminé aujourd'hui";dis('egalite')},
+ retour(){try{src?.stop()}catch{}const pl=S.places;S=JSON.parse(avant.pop());S.places=pl;if(S.p=='debat')S.fin=0},
+ oubli(){S.de=S.p;S.p='quirevoir'},revoir(){S.qui=sel[0];S.p='revoir'},ferme(){S.p=S.de},
+ quitter(){if(sur!='quitter'){sur='quitter';return}sur=0;range();S.p='setup';S.fin=0},setup(){range();S.p='setup'}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;son();serie++;const a=b.dataset.a,av=S.p;if(a!=sur)sur=0;
+ if(A[a](+b.dataset.i,b)===1)return;if(S.p!=av)sel=[];rendre()});
+/* places : glisser un rang, ou flèches haut et bas */
+let tire=null;
+const deplace=(de,a)=>{const t=S.p=='setup'?S.noms:S.places;t.splice(a,0,t.splice(de,1)[0]);$('#m').classList.add('lache');rendre();requestAnimationFrame(()=>$('#m').classList.remove('lache'))};
+const bouge=()=>{const t=tire,dy=t.cy+scrollY-t.y;t.a=Math.max(0,Math.min(t.l.length-1,Math.round(t.de+dy/t.pas)));
+ t.l.forEach((x,i)=>x.style.transform=i==t.de?`translateY(${dy}px)`:i>t.de&&i<=t.a?`translateY(${-t.pas}px)`:i<t.de&&i>=t.a?`translateY(${t.pas}px)`:'')};
+const defile=()=>{if(!tire)return;const v=tire.cy<70?-7:tire.cy>innerHeight-70?7:0;if(v){scrollBy(0,v);bouge()}requestAnimationFrame(defile)};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-d]');if(!h||e.button||tire)return;e.preventDefault();document.activeElement?.blur?.();
+ const r=h.closest('[data-rang]'),l=[...r.parentNode.children],de=l.indexOf(r);
+ tire={id:e.pointerId,r,l,de,a:de,cy:e.clientY,y:e.clientY+scrollY,pas:l[1].offsetTop-l[0].offsetTop};try{h.setPointerCapture(e.pointerId)}catch{}r.classList.add('tire');defile()});
+document.addEventListener('pointermove',e=>{if(tire?.id==e.pointerId){tire.cy=e.clientY;bouge()}});
+const lache=e=>{if(tire?.id!=e.pointerId)return;const{de,a}=tire;tire=null;deplace(de,e.type=='pointerup'?a:de)};
+document.addEventListener('pointerup',lache);document.addEventListener('pointercancel',lache);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-d]'))e.preventDefault()});
+document.addEventListener('keydown',e=>{const h=e.target.closest?.('[data-d]'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!h||!d)return;e.preventDefault();
+ const de=[...document.querySelectorAll('[data-d]')].indexOf(h),a=de+d;if(a<0||a>=S.noms.length)return;deplace(de,a);document.querySelectorAll('[data-d]')[a].focus()});
+document.addEventListener('input',e=>{const n=e.target.dataset.n;if(n){S.noms[n]=e.target.value;garde()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.n)(document.getElementById('nom'+(+e.target.dataset.n+1))||e.target).focus()});
+setInterval(()=>{if(S.p!='debat'||!S.fin)return;const r=S.fin-Date.now();if(r<=0){A.vote();sel=[];rendre();return}
+ if(r<=30000&&!S.dit&&S.min>0){S.dit=1;dis('reste')}const t=$('#t');if(t)t.textContent=reste()},250);
+const depart=d=>{if(d?.noms)S=complete(d);if(S.p=='nuit')S.p='reprise';if(S.p=='aube'){S.p='mort';mortSuivante()}rendre()};
+depart();
+}
+</script></body></html>

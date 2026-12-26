@@ -1,0 +1,11 @@
+/loup-garou/sons/*
+  Cache-Control: public, max-age=604800
+/loup-garou/un-telephone/sons/*
+  Cache-Control: public, max-age=604800
+/polices/*
+  Cache-Control: public, max-age=31536000, immutable
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  X-Robots-Tag: noindex

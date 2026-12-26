@@ -1,0 +1,75 @@
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(/polices/alegreya-sans-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(/polices/alegreya-sans-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(/polices/grenze-gotisch-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ciel:#17363a;--ciel2:#2b5a58;--mont:#102729;--sol:#0b1b1d;--ink:#f1ead6;--doux:#a9bfb6;--case:#1b3a3c;--trait:#3a605e;--sang:#c93a32;--fenetre:#f0d9a0;--toit:#0b1b1d}
+.jour{color-scheme:light;--ciel:#f0a48a;--ciel2:#fbd9b4;--mont:#c96f62;--sol:#fff3e2;--ink:#33161c;--doux:#7c4a4a;--case:#ffe3c6;--trait:#d79a80;--sang:#b3261e;--fenetre:#33161c;--toit:#7a2a28}
+.noir{--ciel:#071213;--ciel2:#0b1c1d;--mont:#050d0e;--sol:#030808;--ink:#cfc6b0;--doux:#8a9891;--case:#0d1f20;--trait:#264042;--sang:#4d3a35;--fenetre:#264042;--toit:#030808}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sol);color:var(--ink);font:500 18px/1.4 "Alegreya Sans",system-ui,sans-serif;transition:background .8s;overflow-x:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#app{min-height:100%;display:flex;flex-direction:column}
+#scene{display:block;width:100%;height:clamp(140px,40vw,250px);background:linear-gradient(var(--ciel),var(--ciel2))}
+#scene.petit{height:96px}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:18px max(18px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+section{display:grid;gap:14px}section:empty{display:none}
+section.bas{margin-top:auto;gap:8px;padding-top:8px}
+h1{font:600 40px/1.05 "Grenze Gotisch",Georgia,serif;margin:0;overflow-wrap:anywhere}
+h2{font-size:20px;margin:6px 0 0}p{margin:0}.doux{color:var(--doux)}.grand{font-size:22px}.centre{text-align:center}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:1.5px solid var(--trait);border-radius:10px;background:var(--case);padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--fenetre);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--sang);border-color:var(--sang);color:#fff;font-weight:700;font-size:20px;min-height:58px;width:100%}
+.lien{background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--doux);justify-self:center}
+a.lien{display:grid;place-items:center;min-height:48px;padding:8px 14px}
+.liens{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}
+#alerte{position:sticky;top:0;z-index:5;margin:0;padding:10px 18px;background:#7a2a28;color:#fff;text-align:center}
+input{width:100%;min-height:54px;border-radius:10px;border:1.5px solid var(--trait);background:var(--case);padding:8px 14px;font-size:20px}
+input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-weight:700}
+form{display:grid;gap:10px}
+.partage{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center}
+.partage svg{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.partage p{overflow-wrap:anywhere}
+.partage b.code{font-size:50px;line-height:1.1;font-weight:700;letter-spacing:.1em;display:block}
+.places{display:grid;gap:8px}
+.rang{display:flex;gap:8px;align-items:stretch;transition:transform .15s}
+.lache .rang{transition:none}
+.nom{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;border:1.5px solid var(--trait);border-radius:10px;background:var(--case);padding:6px 14px;font-weight:700;overflow-wrap:anywhere;text-align:left}
+.nom small{margin-left:auto;font-weight:500;color:var(--doux);text-align:right}
+.nom[data-d]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.nom[data-d]::before{content:"";flex:none;width:14px;height:12px;border:solid var(--doux);border-width:2.5px 0;background:linear-gradient(var(--doux),var(--doux)) center/100% 2.5px no-repeat}
+.rang>button:not(.nom){width:52px;flex:none;padding:0;font-size:22px}
+.tire{position:relative;z-index:2;transition:none!important}.tire .nom{border-color:var(--sang);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.roles{display:grid;gap:6px}.roles>*{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:56px;width:100%}
+.roles small{display:block;font-size:15px;line-height:1.25;color:var(--doux)}
+.pas{display:flex;align-items:center;gap:12px;padding:0 14px}.pas .pas{padding:0}.pas .pas button{width:48px;padding:0;font-size:22px}
+.coche{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--trait)}
+[aria-pressed=true] .coche{background:var(--sang);border-color:var(--sang);box-shadow:inset 0 0 0 5px var(--case)}
+.choix{display:flex;flex-wrap:wrap;gap:8px}.choix button{flex:1;min-width:48px}
+.choix [aria-pressed=true],.tuiles [aria-pressed=true]{background:var(--sang);border-color:var(--sang);color:#fff}
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tuiles button{min-height:60px;font-size:19px;font-weight:700;overflow-wrap:anywhere;line-height:1.15}
+.tuiles small{display:block;font-weight:500;font-size:14px}
+.noir .tuiles [aria-pressed=true]{border-color:var(--ink)}
+.carte{justify-self:center;width:min(270px,76vw);border-radius:16px;background:#f3e8cd;color:#33161c;padding:16px 16px 20px;text-align:center;border:7px solid #7a2a28;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.carte svg{width:100%;height:auto;display:block;border-radius:6px;margin-bottom:10px}
+.carte strong{display:block;font:600 32px/1 "Grenze Gotisch",serif;margin-bottom:8px}.carte p{font-size:17px;line-height:1.3}
+.carte.mini{width:min(200px,60vw)}.carte.mini p{display:none}
+.dos{aspect-ratio:3/4;display:grid;place-items:center;background:#7a2a28;color:#f3e8cd;border-color:#5a1e1e;font-size:20px;font-weight:700}
+.temps{font:600 96px/1 "Grenze Gotisch",serif;text-align:center;font-variant-numeric:tabular-nums}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:6px}.liste li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--trait);padding-bottom:6px}
+.liste span{text-align:right}
+.voix{display:grid;gap:10px}.voix div{display:grid;gap:3px}.voix i{display:block;height:10px;border-radius:5px;background:var(--sang)}
+.boite{border:1.5px solid var(--trait);border-radius:12px;padding:14px;display:grid;gap:10px}
+#voile{--ink:#f1ead6;--doux:#a9bfb6;--case:#1b3a3c;--trait:#3a605e;--sang:#c93a32;--fenetre:#f0d9a0;position:fixed;inset:0;z-index:10;background:#0b1b1d;color:#f1ead6;display:grid;align-content:center;justify-items:center;gap:22px;padding:24px;overflow:auto}
+#voile button{width:min(320px,100%)}#voile .panneau{width:min(420px,100%);display:grid;gap:14px}
+/* Grand écran : la TV */
+.tv #scene{height:46vh}.tv main{max-width:1500px;padding:3vh 5vw;gap:2vh}.tv h1{font-size:clamp(44px,7vw,120px);text-align:center}.tv p{font-size:clamp(20px,2.4vw,40px);text-align:center}
+.tv .temps{font-size:clamp(90px,17vw,300px)}.tv .habitants{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px}
+.tv .habitants span{font-size:clamp(18px,2vw,34px);font-weight:700;border:2px solid var(--trait);border-radius:12px;padding:6px 18px}.tv .habitants .mort{opacity:.55;text-decoration:line-through}
+.tv .partage{grid-template-columns:min(30vh,24vw) auto;justify-content:center;gap:4vw}.tv .partage b.code{font-size:clamp(70px,12vw,220px)}.tv .partage p{text-align:left}
+.tv .carte{width:min(30vh,320px)}.tv .carte strong{font-size:40px}.tv .cote{display:flex;justify-content:center;align-items:center;gap:4vw}.tv .cote h1{text-align:left}
+.tv .liste,.tv .voix{font-size:clamp(18px,1.9vw,32px);width:min(900px,100%);justify-self:center}.tv.court #scene{height:24vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.noir .carte{filter:brightness(.62)}
