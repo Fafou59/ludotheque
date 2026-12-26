@@ -47,4 +47,4 @@ Workers Builds, chez Cloudflare, publie chaque modification de `main` et donne u
 
 ## Crédits
 
-Voix de synthèse Piper, modèle « siwis » (enregistrements SIWIS, CC BY 4.0). Polices Alegreya Sans, Grenze Gotisch, Lilita One et Rubik (SIL OFL). QR code : qrcode-generator (MIT).
+Voix de synthèse Piper, modèle « siwis » (enregistrements SIWIS, CC BY 4.0). Les fichiers `n13` à `n20` disent « Joueur numéro treize. », « Joueur numéro quatorze. »… avec un `length_scale` de 1,2, pour s'accorder aux douze premiers. Polices Alegreya Sans, Grenze Gotisch, Lilita One et Rubik (SIL OFL). QR code : qrcode-generator (MIT).

@@ -2,13 +2,14 @@
 // Règle de sécurité : un rôle ne sort de vue() que pour son propriétaire, pour la meute, ou une fois révélé.
 import { NOMS, POUVOIRS } from './roles.js'
 
-export const MIN = 6, MAX = 12
+export const MIN = 6, MAX = 20
 /**
- * Le nombre de loups recommandé. De 8 à 12 joueurs, c'est le tableau du livret des Loups-Garous de Thiercelieux (sans compter le meneur).
+ * Le nombre de loups recommandé. De 8 à 18 joueurs, c'est le tableau du livret des Loups-Garous de Thiercelieux (sans compter le meneur).
  * Il commence à 8 : à 6 et 7, on suit le livret « Best of », pas plus d'un loup pour quatre joueurs.
+ * Il s'arrête à 18 : à 19 et 20, on garde ses 4 loups.
  * À reporter dans public/loup-garou/un-telephone/index.html.
  */
-export const recommande = (n) => (n < 8 ? 1 : n < 12 ? 2 : 3)
+export const recommande = (n) => (n < 8 ? 1 : n < 12 ? 2 : n < 18 ? 3 : 4)
 const DELAI_FORCER = 30000
 // La nuit, un rôle qui ne répond pas est passé au bout de deux minutes : personne n'a les yeux ouverts pour s'en charger.
 const LIMITE_ROLE = 120000

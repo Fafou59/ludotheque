@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { nouvelle, rejoindre, agir, vue, tic, vifs, gagnant, loupsCertains, recommande, paquet } from '../src/loup-garou/moteur.js'
 
 const h = (n) => Math.floor(Math.random() * n), au = (a) => a[h(a.length)]
-const NOMS = ['Léa', 'Hugo', 'Marie', 'Papi', 'Zoé', 'Nico', 'Inès', 'Paul', 'Ana', 'Luc', 'Eva', 'Tom']
+const NOMS = ['Léa', 'Hugo', 'Marie', 'Papi', 'Zoé', 'Nico', 'Inès', 'Paul', 'Ana', 'Luc', 'Eva', 'Tom', 'Rose', 'Karim', 'Lina', 'Jules', 'Emma', 'Théo', 'Nora', 'Max']
 function table(n, reg) {
   const S = nouvelle('ABCD')
   for (let k = 0; k < n; k++) assert.equal(rejoindre(S, 'jeton-' + k, NOMS[k]), undefined)
@@ -71,7 +71,7 @@ function joue(S) {
 test('mille parties vont au bout sans fuite de secret', () => {
   const g = {}
   for (let k = 0; k < 1000; k++) {
-    const n = 6 + h(7), roles = {}
+    const n = 6 + h(15), roles = {}
     let reste = n - recommande(n)
     for (const r of ['voyante', 'sorciere', 'chasseur', 'salvateur', 'corbeau', 'ours', 'cupidon']) roles[r] = reste > 0 && h(2) ? (reste--, 1) : 0
     const S = table(n, { roles, cap: h(2), voix: 1 + h(3), loups: recommande(n) }), x = joue(S)
@@ -161,7 +161,7 @@ test('la partie s’arrête quand les loups ne peuvent plus perdre', () => {
 })
 
 test('le nombre de loups suit la recommandation, sauf si l’hôte en choisit un autre', () => {
-  assert.deepEqual([6, 7, 8, 9, 10, 11, 12].map(recommande), [1, 1, 2, 2, 2, 2, 3])
+  assert.deepEqual([6, 7, 8, 11, 12, 17, 18, 20].map(recommande), [1, 1, 2, 2, 3, 3, 4, 4])
   const S = nouvelle('ABCD'), H = (a, m) => agir(S, S.hote, { a, ...m }, 0, tous(S)), arrive = (k) => rejoindre(S, 'jeton-' + k, NOMS[k])
   for (let k = 0; k < 5; k++) arrive(k)
   assert.match(H('distribuer'), /au moins 6/); assert.equal(S.ph, 'salon')
@@ -172,4 +172,11 @@ test('le nombre de loups suit la recommandation, sauf si l’hôte en choisit un
   H('config', { reg: { loups: 2 } }); for (let k = 8; k < 12; k++) arrive(k)
   assert.equal(S.reg.loups, 3, 'revenir à la recommandation la fait suivre de nouveau')
   assert.equal(H('distribuer'), undefined); assert.equal(Object.values(S.cartes).filter((c) => c === 'loup').length, 3)
+})
+
+test('une table de vingt est complète, le suivant est refusé', () => {
+  const S = nouvelle('ABCD')
+  for (let k = 0; k < 20; k++) assert.equal(rejoindre(S, 'jeton-' + k, NOMS[k]), undefined)
+  assert.match(rejoindre(S, 'jeton-20', 'Trop'), /complète \(20 joueurs\)/)
+  assert.equal(S.joueurs.length, 20); assert.equal(S.reg.loups, 4)
 })
